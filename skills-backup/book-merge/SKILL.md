@@ -82,9 +82,9 @@ description: 多书合成。把 2–5 本同主题的书拆开、对齐、对撞
 
 **8 生成与交付。** `assets/build_book.py <书目录> <输出.html> --title "书名" --subtitle "副题" --edition "底本：版本、译者、出版信息"` 出单文件 HTML（含悬浮目录、回顶、书籍排版）。
 
-`style.css` 已按标准 5.x 收口，与 `book-distill` 的模板对齐同一把尺子：版心 527px（由 17px × 31 字反推）、字号只 8 级、目录块级一条一行且上下注线、章内小节自动降为 h3（章是 h2）、封面之后有扉页承接书名与底本、纸面不带圆角与投影。**派生格式**：`python scripts/to_epub.py <母版.html> <out.epub> --title "书名"` 出 EPUB3；`python scripts/to_pdf.py <母版.html> <out.pdf> --paper A5` 出印刷 PDF（封面/扉页/目录各一页、每章另起一页、目录一页装下）。两份脚本与 `book-distill` 同源，改一处必须同步另一处。
+`style.css` 已按标准 5.x 收口，与 `book-distill` 的模板对齐同一把尺子：版心 527px（由 17px × 31 字反推）、字号只 8 级、目录块级一条一行且上下注线、章内小节自动降为 h3（章是 h2）、封面之后有扉页承接书名与底本、纸面不带圆角与投影。**派生格式**：`python scripts/to_epub.py <母版.html> <out.epub> --title "书名"` 出 EPUB3；`python scripts/to_pdf.py <母版.html> <out.pdf> --paper A5` 出印刷 PDF（封面/扉页/目录各一页、每章另起一页、目录只排章级且带页码、页脚压页码、写 PDF 书签）。页码不是 CSS 排出来的：Chrome 不支持页码边距盒，脚本先打一版、定位每章实际页、把页码回填目录再打第二版，最后用 PyMuPDF 压页码——所以 `--no-folio` 才关得掉。两份脚本与 `book-distill` 同源，改一处必须同步另一处。
 
-**引文对底本**：`python scripts/quote_check.py <书目录> --corpus <底本全文目录> --report 引文核对.md`。合书的引文跨多本底本，`--corpus` 直接给放全文的目录（递归读 .txt/.md）。底本只留书名清单、不留全文的，这一项跑不了，交付里要写"引文未核"。
+**引文对底本**：`python scripts/quote_check.py <书目录> --corpus <底本全文目录> --report 引文核对.md`。合书的引文跨多本底本，`--corpus` 直接给放全文的目录（递归读 .txt/.md，自动跳过 `_bak/_preview/_audit`）。默认 `--mode auto`：多底本时只核带出处的引文——这是合书的常态，引号里多半是自造例句；报告会同时印"全书引号 N 处、其中带出处 M 处"，M 太少本身就是内容层的结论（体例没给读者回查的路）。
 
 **改稿轮次用差量**：`book-audit/scripts/regress.py <旧.html> <新.html>` 只印变化的指标与新出现／已修掉的缺陷，别每轮把全量清单重念一遍。
 
