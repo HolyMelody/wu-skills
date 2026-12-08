@@ -30,7 +30,7 @@ body{
   border:1px solid rgba(244,236,221,.16);border-radius:50%;
 }
 .cover .kicker{
-  font:600 13px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;
+  font:600 12px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;
   letter-spacing:.34em;text-transform:uppercase;color:#c9b48d;margin-bottom:26px;
 }
 .cover h1{
@@ -43,19 +43,19 @@ body{
   font:400 15px/1.9 "PingFang SC","Microsoft YaHei",sans-serif;color:#e4d6bd;max-width:660px;
 }
 .cover .stamp{
-  margin-top:30px;font:400 13px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;
+  margin-top:30px;font:400 12px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;
   color:#9d907a;letter-spacing:.14em;
 }
 
 /* 目录 */
 nav.toc{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:20px 0;margin:0 0 56px;font:400 15px/2 "PingFang SC","Microsoft YaHei",sans-serif}
-nav.toc b{display:block;font:600 13px/1.6 "PingFang SC",sans-serif;letter-spacing:.2em;color:var(--muted);margin-bottom:10px}
+nav.toc b{display:block;font:600 12px/1.6 "PingFang SC",sans-serif;letter-spacing:.2em;color:var(--muted);margin-bottom:10px}
 nav.toc a{display:flex;align-items:baseline;padding:4px 0;color:var(--ink2);text-decoration:none;white-space:normal}
 nav.toc .tt{flex:0 1 auto}
 nav.toc .td{flex:1 1 auto;min-width:1.2em;margin:0 8px 4px;border-bottom:1px dotted #d9cbb2}
-nav.toc .tp{flex:0 0 auto;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+nav.toc .tp{flex:0 0 auto;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 nav.toc a:hover{color:var(--accent);border-bottom-color:var(--accent)}
-.tocch{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font:400 13px/2 "PingFang SC","Microsoft YaHei",sans-serif}
+.tocch{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font:400 12px/2 "PingFang SC","Microsoft YaHei",sans-serif}
 .tocch a{display:flex;align-items:baseline;margin-left:1.4em;padding:3px 0}
 .tocch .tt{flex:0 1 auto}
 .tocch .td{flex:1 1 auto;min-width:1.2em;margin:0 8px 4px;border-bottom:1px dotted #d9cbb2}
@@ -66,9 +66,9 @@ nav.toc a:hover{color:var(--accent);border-bottom-color:var(--accent)}
 /* 区块 */
 .sec{margin:0 0 72px}
 .sechead{display:flex;align-items:baseline;gap:14px;margin:0 0 26px;padding-bottom:12px;border-bottom:1px solid var(--line)}
-.sechead .num{font:600 13px/1 "PingFang SC",sans-serif;color:var(--muted);letter-spacing:.2em}
+.sechead .num{font:600 12px/1 "PingFang SC",sans-serif;color:var(--muted);letter-spacing:.2em}
 .sechead h2{font-size:23px;margin:0;font-weight:600;letter-spacing:.03em}
-.sechead .dek{margin:0 0 0 auto;font:400 13px/1.6 "PingFang SC",sans-serif;color:var(--muted);text-align:right}
+.sechead .dek{margin:0 0 0 auto;font:400 12px/1.6 "PingFang SC",sans-serif;color:var(--muted);text-align:right}
 
 /* 正文 */
 .body p{margin:0 0 .3em;text-indent:2em;text-align:justify;text-justify:inter-ideograph;line-break:strict;word-break:normal;hanging-punctuation:allow-end}
@@ -87,7 +87,7 @@ nav.toc a:hover{color:var(--accent);border-bottom-color:var(--accent)}
 .body h4{font-size:17px;margin:1.5em 0 .5em;color:var(--ink2);font-weight:600}
 .body strong{font-weight:600;color:#151310}
 .body a{color:var(--accent);text-decoration:none;border-bottom:1px solid #d8cbb4;white-space:nowrap}
-.body code{font:13px/1.6 "SFMono-Regular",Consolas,monospace;background:#efe8da;padding:1px 5px;border-radius:3px}
+.body code{font:12px/1.6 "SFMono-Regular",Consolas,monospace;background:#efe8da;padding:1px 5px;border-radius:3px}
 .body ul,.body ol{margin:0 0 1em;padding-left:1.3em}
 .body li{margin:.3em 0}
 .body p.syn{
@@ -106,7 +106,7 @@ nav.toc a:hover{color:var(--accent);border-bottom-color:var(--accent)}
 .body figure.epi{margin:0 0 1.9em;padding:2px 0 4px 20px;border-left:2px solid #c9b48d}
 .body figure.epi .q{font-size:20px;line-height:1.86;color:#231e18}
 .body figure.epi figcaption{
-  margin-top:9px;font:400 13px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;
+  margin-top:9px;font:400 12px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;
   color:var(--muted);letter-spacing:.06em;
 }
 .body figure.epi figcaption::before{content:"—— "}
@@ -122,7 +122,7 @@ nav.toc a:hover{color:var(--accent);border-bottom-color:var(--accent)}
 table{border-collapse:collapse;width:100%;font:400 15px/1.7 "PingFang SC","Microsoft YaHei",sans-serif}
 th{
   text-align:left;padding:9px 12px;background:#efe8da;color:var(--ink2);
-  font-weight:600;font-size:13px;letter-spacing:.04em;border-bottom:1px solid #ddd2bd;
+  font-weight:600;font-size:12px;letter-spacing:.04em;border-bottom:1px solid #ddd2bd;
 }
 td{padding:10px 12px;border-bottom:1px solid #eee6d8;vertical-align:top}
 tr:hover td{background:#fbf7ee}
@@ -130,7 +130,7 @@ td.st{white-space:nowrap}
 
 /* 徽章 */
 .chip{
-  display:inline-block;padding:1px 9px;border-radius:11px;font-size:13px;line-height:1.8;
+  display:inline-block;padding:1px 9px;border-radius:11px;font-size:12px;line-height:1.8;
   font-family:"PingFang SC","Microsoft YaHei",sans-serif;white-space:nowrap;
 }
 .chip.ok{color:var(--ok);background:#e6efe6;border:1px solid #c6dbcb}
@@ -143,7 +143,7 @@ td.st{white-space:nowrap}
 .ev.e1{color:#3f6b4f;border:1px solid #bdd2c2}
 .ev.e2{color:#7d6b45;border:1px solid #d8c9a5}
 .ev.e3{color:#5b6270;border:1px solid #c6ccd6}
-.star{color:#b98c3a;font-size:13px}
+.star{color:#b98c3a;font-size:12px}
 
 /* 章节卡 */
 .chapter{
@@ -154,7 +154,7 @@ td.st{white-space:nowrap}
   display:flex;align-items:baseline;gap:12px;font-size:20px;font-weight:600;
   margin:0 0 22px;padding-bottom:12px;border-bottom:1px solid #eee6d8;letter-spacing:.02em;
 }
-.chapter .cnum{font:600 13px/1 "PingFang SC",sans-serif;color:var(--muted);letter-spacing:.18em}
+.chapter .cnum{font:600 12px/1 "PingFang SC",sans-serif;color:var(--muted);letter-spacing:.18em}
 .wtag{
   margin:-10px 0 20px;font:400 11px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;
   color:#9a8c74;letter-spacing:.14em;text-transform:uppercase;
@@ -164,7 +164,7 @@ td.st{white-space:nowrap}
 .contract{background:#f1ebdd;border:1px solid #e0d4bc;border-radius:5px;padding:8px 24px 18px}
 .contract table{font-size:15px}
 .contract th{background:transparent;border-bottom:1px solid #d8c9ad;color:#6d5f49}
-.contract td:first-child{width:1%;white-space:nowrap;color:#6d5f49;font-size:13px;letter-spacing:.04em}
+.contract td:first-child{width:1%;white-space:nowrap;color:#6d5f49;font-size:12px;letter-spacing:.04em}
 
 /* 自测折叠 */
 details.ans{
@@ -172,8 +172,8 @@ details.ans{
 }
 details.ans summary{
   display:inline-block;cursor:pointer;
-  font:400 13px/1.7 "PingFang SC","Microsoft YaHei",sans-serif;color:#7d6234;
-  background:#f3ebda;border:1px solid #e2d3b6;border-radius:13px;
+  font:400 12px/1.7 "PingFang SC","Microsoft YaHei",sans-serif;color:#7d6234;
+  background:#f3ebda;border:1px solid #e2d3b6;border-radius:12px;
   padding:2px 12px;list-style:none;letter-spacing:.06em;transition:.15s;
 }
 details.ans summary:hover{background:#eee2c9}
@@ -185,7 +185,7 @@ details.ans .a{font-size:15px;color:var(--ink2);padding:8px 0 0 14px;border-left
 /* 页脚 */
 footer{
   border-top:1px solid var(--line);margin-top:40px;padding-top:22px;
-  font:400 13px/1.9 "PingFang SC",sans-serif;color:var(--muted);
+  font:400 12px/1.9 "PingFang SC",sans-serif;color:var(--muted);
 }
 /* 悬浮导航：读到中段也能一步回目录、换章 */
 #jump{position:fixed;right:24px;bottom:24px;z-index:80;display:none;flex-direction:column;align-items:flex-end;gap:9px}
@@ -194,7 +194,7 @@ footer{
   display:none;max-height:min(56vh,430px);overflow:auto;
   background:var(--card);border:1px solid var(--line);border-radius:8px;
   padding:9px 6px;box-shadow:0 10px 30px rgba(60,48,32,.14);min-width:200px;
-  font:400 13px/1.95 "PingFang SC","Microsoft YaHei",sans-serif;
+  font:400 12px/1.95 "PingFang SC","Microsoft YaHei",sans-serif;
 }
 #jump.open .panel{display:block}
 #jump .panel .ph{
@@ -211,7 +211,7 @@ footer{
 .chapter,.sec{scroll-margin-top:28px}
 #jump .row{display:flex;gap:8px}
 #jump button{
-  font:400 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink2);
+  font:400 12px/1 "PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink2);
   background:var(--card);border:1px solid var(--line);border-radius:17px;padding:10px 15px;
   cursor:pointer;box-shadow:0 3px 12px rgba(60,48,32,.08);letter-spacing:.04em;
 }
@@ -222,7 +222,7 @@ footer{
 .chnav{
   display:flex;justify-content:space-between;align-items:flex-start;gap:18px;
   margin-top:28px;padding-top:14px;border-top:1px dashed #e6ddc9;
-  font:400 13px/1.7 "PingFang SC","Microsoft YaHei",sans-serif;
+  font:400 12px/1.7 "PingFang SC","Microsoft YaHei",sans-serif;
 }
 .chnav a{color:var(--muted);text-decoration:none;max-width:47%}
 .chnav a:hover{color:var(--accent)}
@@ -239,13 +239,13 @@ footer{
   nav.toc{padding:18px 18px}
   nav.toc a{display:block;white-space:normal;margin:0}
   .tocch a{display:block;white-space:normal;margin-right:0}
-  table{font-size:13px}
+  table{font-size:12px}
   th,td{padding:8px 8px}
   .contract{padding:4px 14px 12px}
-  .contract td:first-child{white-space:normal;width:62px;font-size:13px}
+  .contract td:first-child{white-space:normal;width:62px;font-size:12px}
   #jump{right:12px;bottom:12px}
   #jump .panel{max-height:46vh;min-width:184px}
-  .chnav{font-size:13px}
+  .chnav{font-size:12px}
 }
 
 @media print{
@@ -270,3 +270,14 @@ footer{
   a{color:#000;text-decoration:none}
   img{max-width:100%!important;height:auto!important}
 }
+
+/* —— 章内正文（article.chapter / .apx 直接挂 p，不在 .body 里）——
+   2026-12-08 补：此前缩进与题记只写给了 .body，章内段落实际零缩进、题记无样式，
+   纸面上表现为"整页齐头、引文散架"。选择器补到 .chapter/.apx。 */
+.chapter p,.apx p{margin:0 0 .3em;text-indent:2em;text-align:justify;text-justify:inter-ideograph;line-break:strict;word-break:normal;hanging-punctuation:allow-end}
+.chapter h2+p,.chapter h3+p,.apx h2+p,.apx h3+p{text-indent:2em}
+.chapter figure.epi,.apx figure.epi{margin:0 0 1.9em;padding:2px 0 4px 20px;border-left:2px solid #c9b48d}
+.chapter figure.epi .q,.apx figure.epi .q{font-size:20px;line-height:1.86;color:#231e18}
+.chapter figure.epi figcaption,.apx figure.epi figcaption{margin-top:9px;font:400 12px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;color:var(--muted);letter-spacing:.06em}
+.chapter figure.epi figcaption::before,.apx figure.epi figcaption::before{content:"—— "}
+.chapter p.syn,.apx p.syn{margin:1.2em 0;padding:2px 0 2px 16px;border-left:2px solid var(--accent);text-indent:0}

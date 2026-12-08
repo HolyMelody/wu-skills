@@ -45,6 +45,12 @@ CJK = re.compile(r"[\u4e00-\u9fa5]")
 WEN = "矣焉哉兹迄庶奚"
 DENOM_FLOOR = 3000
 
+# 内容五律里机器能粗筛的三样：问句入口、回钩、三例。
+# 只报提醒：机器认粗信号，判得准的是人；它的作用是"漏了会刺眼"，不是"判对错"。
+CALLBACK_RE = re.compile(r"(上一章|前章|上章|上一节|此前|前面说过|第[一二三四五六七八九十\d]+章)")
+# 例子只认标记：数"例如"会得到一堆 0，作者写例子时根本不带这个词。
+MARK_RE = re.compile(r"〔例")
+
 # 模糊归因：AI 指纹里唯一一条同时违反证据分层的——"专家认为""研究表明"却不给书名页次，
 # 等于把〔软〕写成〔硬〕的样子。只报提醒，同句或邻句有出处就放过。
 VAGUE_ATTR = re.compile(
@@ -187,6 +193,8 @@ def main():
     ap.add_argument("--judge", action="store_true", help="查判断页、对齐表、未决栏")
     ap.add_argument("--syn", type=int, default=0, help="每章最少〔综〕层数，0 为不查")
     ap.add_argument("--open-min", type=int, default=3, help="全书最少「未决」处数")
+    ap.add_argument("--no-arc", action="store_true",
+                    help="跳过内容五律的粗筛（问句入口／回钩／三例）；旧稿没有回钩时用它")
     a = ap.parse_args()
 
     lo, hi = parse_range(a.body)
@@ -209,6 +217,11 @@ def main():
     epi_used = 0
     open_used = 0
     lens = []
+
+    # 例子只认〔例〕标记；全文一处都没有时只报一句，不按章报（按章报会刷出十几条同款提醒）
+    arc_marks = sum(len(MARK_RE.findall(b)) for _, _, b in chs) if not a.no_arc else 0
+    if not a.no_arc and arc_marks == 0:
+        warns.append("全文没有一处〔例〕标记，三例律无法机检：新稿把例子标成〔例1〕〔例2〕〔例3〕")
 
     for base, k, body in chs:
         cn = CN_Q.findall(body)
@@ -280,6 +293,20 @@ def main():
             epi_used += 1
             if not (lo <= k <= hi):
                 errors.append(f"{base} 放了题记，但题记只许出现在正文章")
+
+        # 内容五律（v4.1）：问句入口、回钩、三例。只报提醒。
+        # 术语、底本、速查这类后置件不参与线的检查：它们本来就不是节点
+        if not a.no_arc and not re.search(r"(术语|底本|附录|速查|索引|参考|书目)", base):
+            head_plain = re.sub(r"<[^>]+>", "", body[:420])
+            if k > 0 and "？" not in head_plain and "?" not in head_plain:
+                warns.append(f"{base} 章首没有问句：问题先行，读者才知道要找什么")
+            if k > 1 and not CALLBACK_RE.search(head_plain):
+                warns.append(f"{base} 开头没回收上一章：缺回钩，线在这里断一次")
+            if arc_marks:
+                n_ex = len(MARK_RE.findall(body))
+                if n_ex < 3:
+                    warns.append(f"{base} 只有 {n_ex} 个〔例〕：三例律要三个功能不同的例"
+                                 f"（同向／边界／迁移），三本同说只算一个")
 
         print(f"{base:22s} 字{str(hz).rjust(6)}  引文 {valid_q:2d} 条 {density:4.2f}/千字"
               f" 句均{avg:4.1f} 长句{long_pct:4.1f}%  涉及 "

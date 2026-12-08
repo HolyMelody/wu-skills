@@ -251,7 +251,7 @@ def main():
 .titlepage .t1{font-size:30px;font-weight:600;letter-spacing:.06em;margin:0 0 14px}
 .titlepage .t2{font-size:15px;color:var(--muted);letter-spacing:.08em;margin:0 0 24px}
 .titlepage .rule{width:48px;height:1px;background:var(--line);margin:0 auto 24px}
-.titlepage .t3{font-size:13px;color:var(--muted);line-height:1.9;margin:0}
+.titlepage .t3{font-size:12px;color:var(--muted);line-height:1.9;margin:0}
 """
 
     # 目录右栏只放章次号：单层章两位（01、02），附录用「附1」。号由脚本按序算，作者不手写。
@@ -301,7 +301,7 @@ def main():
   <div class="rule"></div>
   <p class="t3">{html.escape(a.edition)}</p>
 </section>
-<nav class="toc"><b>目次</b><a href="#sec-front-0">怎么读</a><a href="#sec-appendix">附录</a>
+<nav class="toc"><b>目次</b><a href="#sec-front-0"><span class="tt">前言：这本书的判断</span><span class="td"></span><span class="tp">00</span></a>
 <div class="tocch">{toc_ch}</div>
 <div class="tocch">{toc_ap}</div>
 </nav>

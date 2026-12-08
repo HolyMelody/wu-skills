@@ -8,7 +8,7 @@ book-distill v3 · 契约驱动的自检
 
 先读 00-contract.md 与 00a-form.md，再按这本的文体与段落律检查。
 只报两类：错误（L1 / 结构缺失）、提醒（L2 偏差，可自行决定）。
-不检查配额、不检查徽章颜色比例、不要求案例四向齐全。
+不检查配额、不检查徽章颜色比例、不要求案例四向齐全（要的是三例律：按功能取同向/边界/迁移，不按方位凑）。
 """
 
 import os
@@ -43,6 +43,15 @@ VAGUE_ATTR = re.compile(
     r"普遍(认为|看法)|众所周知|业界(认为|共识))")
 
 CONTRACT_FIELDS = ["文体", "作者在跟谁吵", "论证的主武器", "段落律", "判定对象", "篇幅预算"]
+
+# 内容五律里机器能粗筛的三样：线、钩、例。
+# 机器只认粗信号，判得准的是人；这里的作用是"漏掉时会刺眼"，不是"判对错"。
+LINE_RE = re.compile(r"(主线|主要矛盾)")
+CALLBACK_RE = re.compile(r"(上一章|前章|上章|上一节|此前|前面说过|第[一二三四五六七八九十\d]+章)")
+# 例子只认标记，不认"例如"二字。数"例如"会得到一堆 0：作者写例子时根本不带这个词。
+# 〔例1〕〔例2〕〔例3〕 是本 skill 的约定标记，和 〔硬〕〔软〕〔综〕同一族。
+MARK_RE = re.compile(r"〔例")
+FRONT_RE = re.compile(r"(自序|序言|小序|前言|导言|引言|后论|结语|尾声|跋|附录)")
 
 # 成书愿景（00a-form.md）：五格 + 反品味黑名单
 FORM_FILE = "00a-form.md"
@@ -85,6 +94,50 @@ def split_chapters(md):
         body = parts[k + 1] if k + 1 < len(parts) else ""
         out.append((title.strip(), body))
     return out
+
+
+def check_arc(files, chs):
+    """内容五律的机器粗筛：一根线、钩子与回收、三例律。
+
+    三样都是"内容"的判断，机器只数粗信号：主线在不在、章首有没有问句、
+    下一章有没有回召、例子够不够三个。宁可误报，也不放过通篇没有回收的稿子——
+    那种稿子逐章看都合格，合起来不像一本书。
+    """
+    mp = files.get("map", "")
+    if mp:
+        if not LINE_RE.search(mp):
+            err("02-map 里没有「主线」：一本书没有主要矛盾，章节就会各自为政。"
+                "写一句可被违背的话，再把骨架章按顺序列成节点")
+        else:
+            for l in mp.splitlines():
+                if LINE_RE.search(l) and len(re.sub(r"^[#>\-*\s|]+", "", l)) > 80:
+                    warn("主线那一行超过 80 字：一句压不住的线，写的时候会两头将就")
+                    break
+
+    # 例子只认〔例〕标记。全文一处都没有时只报一句，不按章报——
+    # 按章报会得到十几条同样的提醒，提醒一多，读者就开始整片跳过。
+    marks = sum(len(MARK_RE.findall(b)) for _, b in chs)
+    if marks == 0:
+        warn("全文没有一处〔例〕标记，三例律无法机检。新稿请把例子标成〔例1〕〔例2〕〔例3〕，"
+             "功能不同的三个才算数")
+
+    for i, (title, body) in enumerate(chs):
+        name = re.sub(r"\{#[\w\-]+\}", "", title).strip()
+        if FRONT_RE.search(name):
+            continue
+        head_plain = re.sub(r"<[^>]+>", "", body[:420])
+        if "？" not in head_plain and "?" not in head_plain:
+            warn(f"「{name}」章首没有问句：问题先行的章，读者才知道要找什么")
+        prev = re.sub(r"\{#[\w\-]+\}", "", chs[i - 1][0]).strip() if i else ""
+        if i and prev and not FRONT_RE.search(prev) and not CALLBACK_RE.search(head_plain):
+            warn(f"「{name}」开头没回收「{prev}」：缺回钩，线在这里断一次")
+        if marks:
+            n_ex = len(MARK_RE.findall(body))
+            if n_ex < 3:
+                warn(f"「{name}」只有 {n_ex} 个〔例〕：三例律要求三个，且功能不同"
+                     f"（同向／边界／迁移），同向的三个只算一个")
+        if mp and name and name not in mp and len(body) > 1400:
+            warn(f"「{name}」没出现在 02-map 的节点里：这一章可能不在线上")
 
 
 def main():
@@ -134,8 +187,9 @@ def main():
 
     # 2 章节结构
     ch_titles, ch_anchors = [], []
+    chs_all = []
     if "chapters" in files:
-        chs = split_chapters(files["chapters"])
+        chs = chs_all = split_chapters(files["chapters"])
         if not chs:
             err("分章文件里没有二级标题章节")
         for title, body in chs:
@@ -170,6 +224,10 @@ def main():
                 err(f"锚点 #{m.group(1)} 找不到对应章节")
         if not ch_anchors:
             warn("章节标题未加 {#ch-N} 锚点，正文里的跨章跳转会失效")
+
+    # 2.5 内容五律的机器粗筛（v3.4）
+    if chs_all:
+        check_arc(files, chs_all)
 
     # 3 判定
     if "verdict" in files:

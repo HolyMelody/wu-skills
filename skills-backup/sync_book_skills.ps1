@@ -1,12 +1,14 @@
 param([switch]$Push, [switch]$Pull, [switch]$Backup, [switch]$Status, [switch]$Force)
 
-# 三本技能（book-distill / book-merge / book-audit）总本与运行副本的对账。
-# 这三个是一套：共享 form-brief.md 与 standard.md，还共用 audit 的四个脚本，
+# 四本技能（book-distill / book-merge / book-audit / book-camp）总本与运行副本的对账。
+# 前三个是一套：共享 form-brief.md 与 standard.md，还共用 audit 的四个脚本，
 # 所以一起同步，不拆开单放，免得出现"审稿标准是新的、写书愿望是旧的"。
+# book-camp 是本套的第四本（主题集训），自带 assets/scripts，不共享文件，
+# 但它的五律与 book-distill 同源，跟着同一批走。
 
 $master = 'D:\Wu\skills-backup'
 $run = 'C:\Users\xyh\.agents\skills'
-$names = 'book-distill', 'book-merge', 'book-audit'
+$names = 'book-distill', 'book-merge', 'book-audit', 'book-camp'
 
 function Get-Map($root) {
     $m = @{}

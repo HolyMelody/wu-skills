@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>怎么不被诡辩骗</title>
+<style>
+:root{
+  --ink:#1c1a17; --ink2:#3f3a33; --muted:#7d7568; --line:#e2dbcf;
+  --paper:#f7f3ea; --card:#fffdf8;
+  --ok:#3f6b4f; --part:#a1742a; --no:#9c4632;
+  --accent:#5a4a38;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--paper);color:var(--ink);
+  font:17px/1.85 "Source Han Serif SC","Noto Serif SC","Songti SC","SimSun",Georgia,serif;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+#bar{position:fixed;top:0;left:0;height:2px;width:0;background:var(--accent);z-index:99;opacity:.6}
+.wrap{max-width:583px;margin:0 auto;padding:0 28px 96px}
+
+/* 封面 */
+.cover{
+  width:100vw;
+  margin-left:calc(50% - 50vw);
+  margin-right:calc(50% - 50vw);
+  padding:96px 0 68px;
+  background:linear-gradient(160deg,#211d18,#3a3128 60%,#4a3d2e);
+  color:#f4ecdd; position:relative; overflow:hidden;
+}
+.cover-in{max-width:760px;margin:0 auto;padding:0 28px;position:relative;z-index:1}
+.cover:after{
+  content:"";position:absolute;right:-80px;top:-60px;width:320px;height:320px;
+  border:1px solid rgba(244,236,221,.16);border-radius:50%;
+}
+.cover .kicker{
+  font:600 13px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;
+  letter-spacing:.34em;text-transform:uppercase;color:#c9b48d;margin-bottom:26px;
+}
+.cover h1{
+  font-size:44px;line-height:1.24;margin:0 0 18px;font-weight:600;letter-spacing:.04em;
+  max-width:640px;
+}
+.cover .by{font:400 15px/1.7 "PingFang SC","Microsoft YaHei",sans-serif;color:#cbbfa8;letter-spacing:.08em}
+.cover .formula{
+  margin-top:34px;padding-top:20px;border-top:1px solid rgba(244,236,221,.2);
+  font:400 15px/1.9 "PingFang SC","Microsoft YaHei",sans-serif;color:#e4d6bd;max-width:660px;
+}
+.cover .stamp{
+  margin-top:30px;font:400 13px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;
+  color:#9d907a;letter-spacing:.14em;
+}
+
+/* 目录 */
+nav.toc{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:20px 0;margin:0 0 56px;font:400 15px/2 "PingFang SC","Microsoft YaHei",sans-serif}
+nav.toc b{display:block;font:600 13px/1.6 "PingFang SC",sans-serif;letter-spacing:.2em;color:var(--muted);margin-bottom:10px}
+nav.toc a{display:flex;align-items:baseline;padding:4px 0;color:var(--ink2);text-decoration:none;white-space:normal}
+nav.toc .tt{flex:0 1 auto}
+nav.toc .td{flex:1 1 auto;min-width:1.2em;margin:0 8px 4px;border-bottom:1px dotted #d9cbb2}
+nav.toc .tp{flex:0 0 auto;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+nav.toc a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+.tocch{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font:400 13px/2 "PingFang SC","Microsoft YaHei",sans-serif}
+.tocch a{display:flex;align-items:baseline;margin-left:1.4em;padding:3px 0}
+.tocch .tt{flex:0 1 auto}
+.tocch .td{flex:1 1 auto;min-width:1.2em;margin:0 8px 4px;border-bottom:1px dotted #d9cbb2}
+.tocch .tp{flex:0 0 auto;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
+.tocch a{color:#5f574b;text-decoration:none;white-space:normal}
+.tocch a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* 区块 */
+.sec{margin:0 0 72px}
+.sechead{display:flex;align-items:baseline;gap:14px;margin:0 0 26px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.sechead .num{font:600 13px/1 "PingFang SC",sans-serif;color:var(--muted);letter-spacing:.2em}
+.sechead h2{font-size:23px;margin:0;font-weight:600;letter-spacing:.03em}
+.sechead .dek{margin:0 0 0 auto;font:400 13px/1.6 "PingFang SC",sans-serif;color:var(--muted);text-align:right}
+
+/* 正文 */
+.body p{margin:0 0 .3em;text-indent:2em;text-align:justify;text-justify:inter-ideograph;line-break:strict;word-break:normal;hanging-punctuation:allow-end}
+/* 书籍排版：正文首行缩进两字，段间不空行；引文、列表、表格、题记不缩进 */
+.body figure.epi .q,.body figure.epi p,.body blockquote p,.body li p,.body td p,.body th p,.body .frontnote p:first-child{text-indent:0}
+.body h2+p,.body h3+p,.body h4+p,.body .sechead+p{text-indent:2em}
+.body h2{
+  font-size:20px;font-weight:600;margin:2.2em 0 .7em;letter-spacing:.02em;
+  color:var(--ink);padding-bottom:8px;border-bottom:1px solid #eee6d8;
+}
+.body h2:first-child{margin-top:0}
+.body h3{
+  font-size:17px;margin:2em 0 .7em;font-weight:600;color:var(--ink);
+  padding-left:11px;border-left:3px solid var(--accent);
+}
+.body h4{font-size:17px;margin:1.5em 0 .5em;color:var(--ink2);font-weight:600}
+.body strong{font-weight:600;color:#151310}
+.body a{color:var(--accent);text-decoration:none;border-bottom:1px solid #d8cbb4;white-space:nowrap}
+.body code{font:13px/1.6 "SFMono-Regular",Consolas,monospace;background:#efe8da;padding:1px 5px;border-radius:3px}
+.body ul,.body ol{margin:0 0 1em;padding-left:1.3em}
+.body li{margin:.3em 0}
+.body p.syn{
+  margin:1.2em 0;padding:2px 0 2px 16px;text-indent:0;
+  border-left:3px solid var(--part);color:var(--ink);font-weight:500;
+}
+.body p.open{
+  margin:1.1em 0;padding:2px 0 2px 16px;text-indent:0;
+  border-left:3px dashed #c9b48d;color:var(--ink2);
+}
+.body blockquote{
+  margin:1.4em 0;padding:14px 20px;background:#f0e9db;border-left:3px solid #c8b795;
+  color:var(--ink2);font-size:17px;border-radius:0 4px 4px 0;
+}
+/* 章首题记：全书只给骨架章用，是整个版式里唯一的"重" */
+.body figure.epi{margin:0 0 1.9em;padding:2px 0 4px 20px;border-left:2px solid #c9b48d}
+.body figure.epi .q{font-size:20px;line-height:1.86;color:#231e18}
+.body figure.epi figcaption{
+  margin-top:9px;font:400 13px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--muted);letter-spacing:.06em;
+}
+.body figure.epi figcaption::before{content:"—— "}
+/* 本章回答：轻，别跟题记抢重量 */
+.body blockquote.ask{
+  margin:0 0 1.7em;padding:0 0 0 14px;background:transparent;border-left:2px solid #ddd0b6;
+  color:#6a5d49;font-size:15px;line-height:1.8;
+}
+.body hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+
+/* 表格 */
+.tw{overflow-x:auto;margin:1.3em 0}
+table{border-collapse:collapse;width:100%;font:400 15px/1.7 "PingFang SC","Microsoft YaHei",sans-serif}
+th{
+  text-align:left;padding:9px 12px;background:#efe8da;color:var(--ink2);
+  font-weight:600;font-size:13px;letter-spacing:.04em;border-bottom:1px solid #ddd2bd;
+}
+td{padding:10px 12px;border-bottom:1px solid #eee6d8;vertical-align:top}
+tr:hover td{background:#fbf7ee}
+td.st{white-space:nowrap}
+
+/* 徽章 */
+.chip{
+  display:inline-block;padding:1px 9px;border-radius:11px;font-size:13px;line-height:1.8;
+  font-family:"PingFang SC","Microsoft YaHei",sans-serif;white-space:nowrap;
+}
+.chip.ok{color:var(--ok);background:#e6efe6;border:1px solid #c6dbcb}
+.chip.part{color:var(--part);background:#f6ecd8;border:1px solid #e4d0a8}
+.chip.no{color:var(--no);background:#f6e3de;border:1px solid #e2c0b6}
+.ev{
+  display:inline-block;min-width:1.5em;text-align:center;margin-left:2px;
+  font:400 11px/1.6 "PingFang SC",sans-serif;padding:0 3px;border-radius:3px;vertical-align:1px;
+}
+.ev.e1{color:#3f6b4f;border:1px solid #bdd2c2}
+.ev.e2{color:#7d6b45;border:1px solid #d8c9a5}
+.ev.e3{color:#5b6270;border:1px solid #c6ccd6}
+.star{color:#b98c3a;font-size:13px}
+
+/* 章节卡 */
+.chapter{
+  background:var(--card);border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:4px;padding:30px 32px 26px;margin:0 0 34px;
+}
+.chapter .ctitle{
+  display:flex;align-items:baseline;gap:12px;font-size:20px;font-weight:600;
+  margin:0 0 22px;padding-bottom:12px;border-bottom:1px solid #eee6d8;letter-spacing:.02em;
+}
+.chapter .cnum{font:600 13px/1 "PingFang SC",sans-serif;color:var(--muted);letter-spacing:.18em}
+.wtag{
+  margin:-10px 0 20px;font:400 11px/1.6 "PingFang SC","Microsoft YaHei",sans-serif;
+  color:#9a8c74;letter-spacing:.14em;text-transform:uppercase;
+}
+
+/* 契约卡 */
+.contract{background:#f1ebdd;border:1px solid #e0d4bc;border-radius:5px;padding:8px 24px 18px}
+.contract table{font-size:15px}
+.contract th{background:transparent;border-bottom:1px solid #d8c9ad;color:#6d5f49}
+.contract td:first-child{width:1%;white-space:nowrap;color:#6d5f49;font-size:13px;letter-spacing:.04em}
+
+/* 自测折叠 */
+details.ans{
+  margin:.9em 0 1.2em;padding-left:0;
+}
+details.ans summary{
+  display:inline-block;cursor:pointer;
+  font:400 13px/1.7 "PingFang SC","Microsoft YaHei",sans-serif;color:#7d6234;
+  background:#f3ebda;border:1px solid #e2d3b6;border-radius:13px;
+  padding:2px 12px;list-style:none;letter-spacing:.06em;transition:.15s;
+}
+details.ans summary:hover{background:#eee2c9}
+details.ans summary::-webkit-details-marker{display:none}
+details.ans summary:after{content:"　展开";font-size:11px;color:#a08a5f}
+details.ans[open] summary:after{content:"　收起"}
+details.ans .a{font-size:15px;color:var(--ink2);padding:8px 0 0 14px;border-left:2px solid #d8c9ad;margin-top:8px}
+
+/* 页脚 */
+footer{
+  border-top:1px solid var(--line);margin-top:40px;padding-top:22px;
+  font:400 13px/1.9 "PingFang SC",sans-serif;color:var(--muted);
+}
+/* 悬浮导航：读到中段也能一步回目录、换章 */
+#jump{position:fixed;right:24px;bottom:24px;z-index:80;display:none;flex-direction:column;align-items:flex-end;gap:9px}
+#jump.on{display:flex}
+#jump .panel{
+  display:none;max-height:min(56vh,430px);overflow:auto;
+  background:var(--card);border:1px solid var(--line);border-radius:8px;
+  padding:9px 6px;box-shadow:0 10px 30px rgba(60,48,32,.14);min-width:200px;
+  font:400 13px/1.95 "PingFang SC","Microsoft YaHei",sans-serif;
+}
+#jump.open .panel{display:block}
+#jump .panel .ph{
+  font:600 11px/1.6 "PingFang SC",sans-serif;letter-spacing:.2em;color:var(--muted);
+  padding:0 12px 6px;
+}
+#jump .panel a{
+  display:block;color:var(--ink2);text-decoration:none;padding:2px 12px;
+  border-left:2px solid transparent;white-space:nowrap;
+}
+#jump .panel a:hover{background:#f3ebda;color:var(--accent)}
+#jump .panel a.cur{color:var(--accent);border-left-color:var(--accent);background:#f7f1e3}
+#jump button:focus-visible,#jump .panel a:focus-visible{outline:2px solid #c9b48d;outline-offset:2px}
+.chapter,.sec{scroll-margin-top:28px}
+#jump .row{display:flex;gap:8px}
+#jump button{
+  font:400 13px/1 "PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink2);
+  background:var(--card);border:1px solid var(--line);border-radius:17px;padding:10px 15px;
+  cursor:pointer;box-shadow:0 3px 12px rgba(60,48,32,.08);letter-spacing:.04em;
+}
+#jump button:hover{border-color:#cbb994;color:var(--accent)}
+#jump button:active{transform:translateY(1px)}
+
+/* 章末换章 */
+.chnav{
+  display:flex;justify-content:space-between;align-items:flex-start;gap:18px;
+  margin-top:28px;padding-top:14px;border-top:1px dashed #e6ddc9;
+  font:400 13px/1.7 "PingFang SC","Microsoft YaHei",sans-serif;
+}
+.chnav a{color:var(--muted);text-decoration:none;max-width:47%}
+.chnav a:hover{color:var(--accent)}
+.chnav a .k{display:block;font-size:11px;letter-spacing:.14em;color:#a89a83;margin-bottom:1px}
+.chnav a.nx{text-align:right;margin-left:auto}
+
+@media (max-width:640px){
+  body{font-size:17px}
+  .wrap{padding:0 18px 72px}
+  .cover{padding:64px 0 48px}
+  .cover h1{font-size:30px}
+  .chapter{padding:22px 20px}
+  .sechead .dek{display:none}
+  nav.toc{padding:18px 18px}
+  nav.toc a{display:block;white-space:normal;margin:0}
+  .tocch a{display:block;white-space:normal;margin-right:0}
+  table{font-size:13px}
+  th,td{padding:8px 8px}
+  .contract{padding:4px 14px 12px}
+  .contract td:first-child{white-space:normal;width:62px;font-size:13px}
+  #jump{right:12px;bottom:12px}
+  #jump .panel{max-height:46vh;min-width:184px}
+  .chnav{font-size:13px}
+}
+
+@media print{
+  /* 交互件只在屏幕上存在 */
+  #bar,#top,#jump,.chnav{display:none!important}
+  /* 纸上的书：封面、扉页、目录、每章，各占一页起 */
+  header.cover, section.titlepage, nav.toc{page-break-after:always}
+  article.chapter, section.sec{page-break-before:always}
+  .chapter, .apx{border:0!important;background:transparent!important;page-break-inside:auto}
+  .cover{background:#fff;color:#000;margin:0;padding:0;border:0;width:auto}
+  .cover:after{display:none}
+  .cover h1{font-size:26pt}
+  .cover .kicker,.cover .by,.cover .formula,.cover .stamp{color:#333}
+  .wrap{max-width:none!important;padding:0!important}
+  body{background:#fff;font-size:10.5pt;line-height:1.75}
+  p{orphans:2;widows:2}
+  /* 目录必须一页装下：条目多时收紧，不许剩一行翻到次页 */
+  nav.toc{font-size:10pt!important;line-height:1.55!important;margin:0!important;padding:14pt 0!important}
+  nav.toc a{padding:2px 0!important}
+  nav.toc .tocch a{padding:1px 0!important}
+  h1,h2,h3{page-break-after:avoid}
+  a{color:#000;text-decoration:none}
+  img{max-width:100%!important;height:auto!important}
+}
+
+p.def{margin:.2em 0;text-indent:0;padding-left:1em;border-left:2px solid #d8c9ad;color:var(--ink)}
+
+/* —— 主题集训 —— */
+p.opt{margin:.08em 0 .08em 1.6em;text-indent:-1.5em}
+p.pick{margin:1.1em 0 1.6em;color:var(--ink2);border-bottom:1px dotted #d2c3a6;padding-bottom:.6em}
+p.def{margin:.25em 0;text-indent:0;padding-left:1em;border-left:2px solid #d8c9ad}
+.chapter h3{font-size:13px;letter-spacing:.16em;color:#8a6f3d;font-weight:600;margin:1.8em 0 .6em;text-indent:0}
+
+.kicker{letter-spacing:.34em}
+.body .tagx{display:inline-block;font:400 11px/1.6 "PingFang SC",sans-serif;padding:0 3px;vertical-align:1px;color:#8a6d3b;border:1px solid #d8c9a5;margin-right:2px}
+.body .tagx.bad{color:#9c4632;border-color:#e2c0b6}
+.cover .lede{margin-top:26px;font:400 17px/1.9 "PingFang SC","Microsoft YaHei",sans-serif;color:#e6d8bf;max-width:620px}
+.frontnote{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:22px 0}
+.frontnote p{font-size:17px}
+.apx{background:transparent;border:0;border-top:1px solid var(--line);padding-top:24px;padding:28px 32px;margin:0 0 34px}
+.titlepage{padding:76px 0 56px;text-align:center;margin-bottom:48px}
+.titlepage .t1{font-size:30px;font-weight:600;letter-spacing:.06em;margin:0 0 14px}
+.titlepage .t2{font-size:15px;color:var(--muted);letter-spacing:.08em;margin:0 0 24px}
+.titlepage .rule{width:48px;height:1px;background:var(--line);margin:0 auto 24px}
+.titlepage .t3{font-size:13px;color:var(--muted);line-height:1.9;margin:0}
+</style>
+</head>
+<body>
+<div id="bar"></div>
+<header class="cover">
+  <div class="cover-in">
+  <div class="kicker">集训</div>
+  <h1>怎么不被诡辩骗</h1>
+  <div class="by"></div>
+  
+  </div>
+</header>
+<div class="wrap">
+<section class="titlepage">
+  <div class="t1">怎么不被诡辩骗</div>
+  
+  <div class="rule"></div>
+  <p class="t3"></p>
+</section>
+<nav class="toc"><b>目次</b><a href="#sec-front-0">路线</a><a href="#sec-appendix">附录</a>
+<div class="tocch"><a href="#ch-1"><span class="tt">第 01 关 · 偷换的是限定词，不是事实</span><span class="td"></span><span class="tp">01</span></a><a href="#ch-2"><span class="tt">第 02 关 · 偷换的是限定词，不是事实</span><span class="td"></span><span class="tp">02</span></a><a href="#ch-3"><span class="tt">第 03 关 · 偷换的是限定词，不是事实</span><span class="td"></span><span class="tp">03</span></a><a href="#ch-4"><span class="tt">第 04 关 · 偷换的是限定词，不是事实</span><span class="td"></span><span class="tp">04</span></a><a href="#ch-5"><span class="tt">第 05 关 · 偷换的是限定词，不是事实</span><span class="td"></span><span class="tp">05</span></a><a href="#ch-6"><span class="tt">第 06 关 · 偷换的是限定词，不是事实</span><span class="td"></span><span class="tp">06</span></a><a href="#ch-7"><span class="tt">第 07 关 · 偷换的是限定词，不是事实</span><span class="td"></span><span class="tp">07</span></a><a href="#ch-8"><span class="tt">第 08 关 · 偷换的是限定词，不是事实</span><span class="td"></span><span class="tp">08</span></a><a href="#ch-9"><span class="tt">第 09 关 · 偷换的是限定词，不是事实</span><span class="td"></span><span class="tp">09</span></a><a href="#ch-10"><span class="tt">第 10 关 · 偷换的是限定词，不是事实</span><span class="td"></span><span class="tp">10</span></a></div>
+<div class="tocch"><a href="#ap-999"><span class="tt">底本与索引</span><span class="td"></span><span class="tp">附1</span></a></div>
+</nav>
+<section class="sec" id="sec-front-0"><div class="sechead"><span class="num">00</span><h2>怎么不被诡辩骗 · 路线</h2></div><div class="body"><div class="frontnote"><h3>线清单</h3>
+<div class="tw"><table>
+<thead><tr><th>#</th><th>线（一句可被违背的话）</th><th>谁在反对（书名）</th><th>能撑几关</th><th>需新增重读</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>诡辩不靠说错事实，靠偷换默认前提</td><td>无</td><td>12</td><td>1</td></tr>
+<tr><td>2</td><td>判断力靠练习不靠读</td><td>《X》</td><td>8</td><td>5</td></tr>
+</tbody></table></div>
+<p class="def">主线：诡辩不靠说错事实，靠偷换那条默认成立的前提。</p>
+<p class="def">地板：论证要看证据，这一句所有书都同意，一句话带过。</p>
+<p class="def">分裂点：</p>
+<ul>
+<li>该不该当场拆穿</li>
+<li>前提是对方给的还是语境给的</li>
+<li>拆穿之后关系还留不留</li>
+</ul>
+<div class="tw"><table>
+<thead><tr><th>节点</th><th>关卡</th><th>一句话</th></tr></thead>
+<tbody>
+<tr><td>一</td><td>01–03</td><td>认出偷换</td></tr>
+<tr><td>二</td><td>04–07</td><td>找出前提</td></tr>
+<tr><td>三</td><td>08–10</td><td>决定拆不拆</td></tr>
+</tbody></table></div></div></div></section><article class="chapter" id="ch-1"><h2 class="ctitle">第 01 关 · 偷换的是限定词，不是事实</h2><h3>问</h3>
+<p>有人说：某某药治好了我邻居，所以它有效。这句话错在哪。</p>
+<p class="opt">A. 错在把个例当成普遍结论</p>
+<p class="opt">B. 错在没排除自愈</p>
+<p class="opt">C. 错在样本只有一个</p>
+<p class="opt">D. 错在药本身没效</p>
+<p class="pick">你的选择：＿＿　理由（一句）：＿＿</p>
+<h3>读</h3>
+<p><strong>《学会提问》</strong>，第 3 章，约 4 千字。（纸书第 47 页）</p>
+<p>盯住：作者怎么区分“结论可疑”和“推理形式可疑”。</p>
+<h3>判</h3>
+<details class="ans"><summary>答案与判断</summary><div class="a">正确项：A。为什么：个例只能证明"可能"，不能证明"通常"。限定词被从"有些人"换成了"人"。
+
+B 错在它只是 A 的一种成因；C 错在样本量是表象，问题在推论方向；D 是相反的直觉，药可能真有效，但这句话证明不了。
+
+〔例1〕同向：某人吃了某偏方退了烧，就说偏方治感冒。
+
+〔例2〕边界：如果邻居是在双盲试验里，同样一句话就成立了。
+
+〔例3〕迁移：一个学生补课提了分，就说补课有用，这是同一个偷换。</div></details>
+<h3>接</h3>
+<p>下一关要问的是：你愿意为这句话付出什么代价。它取决于你刚才选的那一个。</p></article><article class="chapter" id="ch-2"><h2 class="ctitle">第 02 关 · 偷换的是限定词，不是事实</h2><p>上一关的答案是：偷换发生在限定词上。这一关要接着用它。</p>
+<h3>问</h3>
+<p>有人说：某某药治好了我邻居，所以它有效。这句话错在哪。</p>
+<p class="opt">A. 错在把个例当成普遍结论</p>
+<p class="opt">B. 错在没排除自愈</p>
+<p class="opt">C. 错在样本只有一个</p>
+<p class="opt">D. 错在药本身没效</p>
+<p class="pick">你的选择：＿＿　理由（一句）：＿＿</p>
+<h3>读</h3>
+<p><strong>《学会提问》</strong>，第 3 章，约 4 千字。（纸书第 47 页）</p>
+<p>盯住：作者怎么区分“结论可疑”和“推理形式可疑”。</p>
+<h3>判</h3>
+<details class="ans"><summary>答案与判断</summary><div class="a">正确项：A。为什么：个例只能证明"可能"，不能证明"通常"。限定词被从"有些人"换成了"人"。
+
+B 错在它只是 A 的一种成因；C 错在样本量是表象，问题在推论方向；D 是相反的直觉，药可能真有效，但这句话证明不了。
+
+〔例1〕同向：某人吃了某偏方退了烧，就说偏方治感冒。
+
+〔例2〕边界：如果邻居是在双盲试验里，同样一句话就成立了。
+
+〔例3〕迁移：一个学生补课提了分，就说补课有用，这是同一个偷换。</div></details>
+<h3>接</h3>
+<p>下一关要问的是：你愿意为这句话付出什么代价。它取决于你刚才选的那一个。</p></article><article class="chapter" id="ch-3"><h2 class="ctitle">第 03 关 · 偷换的是限定词，不是事实</h2><p>上一关的答案是：偷换发生在限定词上。这一关要接着用它。</p>
+<h3>问</h3>
+<p>有人说：某某药治好了我邻居，所以它有效。这句话错在哪。</p>
+<p class="opt">A. 错在把个例当成普遍结论</p>
+<p class="opt">B. 错在没排除自愈</p>
+<p class="opt">C. 错在样本只有一个</p>
+<p class="opt">D. 错在药本身没效</p>
+<p class="pick">你的选择：＿＿　理由（一句）：＿＿</p>
+<h3>读</h3>
+<p><strong>《学会提问》</strong>，第 3 章，约 4 千字。（纸书第 47 页）</p>
+<p>盯住：作者怎么区分“结论可疑”和“推理形式可疑”。</p>
+<h3>判</h3>
+<details class="ans"><summary>答案与判断</summary><div class="a">正确项：A。为什么：个例只能证明"可能"，不能证明"通常"。限定词被从"有些人"换成了"人"。
+
+B 错在它只是 A 的一种成因；C 错在样本量是表象，问题在推论方向；D 是相反的直觉，药可能真有效，但这句话证明不了。
+
+〔例1〕同向：某人吃了某偏方退了烧，就说偏方治感冒。
+
+〔例2〕边界：如果邻居是在双盲试验里，同样一句话就成立了。
+
+〔例3〕迁移：一个学生补课提了分，就说补课有用，这是同一个偷换。</div></details>
+<h3>接</h3>
+<p>下一关要问的是：你愿意为这句话付出什么代价。它取决于你刚才选的那一个。</p></article><article class="chapter" id="ch-4"><h2 class="ctitle">第 04 关 · 偷换的是限定词，不是事实</h2><p>上一关的答案是：偷换发生在限定词上。这一关要接着用它。</p>
+<h3>问</h3>
+<p>有人说：某某药治好了我邻居，所以它有效。这句话错在哪。</p>
+<p class="opt">A. 错在把个例当成普遍结论</p>
+<p class="opt">B. 错在没排除自愈</p>
+<p class="opt">C. 错在样本只有一个</p>
+<p class="opt">D. 错在药本身没效</p>
+<p class="pick">你的选择：＿＿　理由（一句）：＿＿</p>
+<h3>读</h3>
+<p><strong>《学会提问》</strong>，第 3 章，约 4 千字。（纸书第 47 页）</p>
+<p>盯住：作者怎么区分“结论可疑”和“推理形式可疑”。</p>
+<h3>判</h3>
+<details class="ans"><summary>答案与判断</summary><div class="a">正确项：A。为什么：个例只能证明"可能"，不能证明"通常"。限定词被从"有些人"换成了"人"。
+
+B 错在它只是 A 的一种成因；C 错在样本量是表象，问题在推论方向；D 是相反的直觉，药可能真有效，但这句话证明不了。
+
+〔例1〕同向：某人吃了某偏方退了烧，就说偏方治感冒。
+
+〔例2〕边界：如果邻居是在双盲试验里，同样一句话就成立了。
+
+〔例3〕迁移：一个学生补课提了分，就说补课有用，这是同一个偷换。</div></details>
+<h3>接</h3>
+<p>下一关要问的是：你愿意为这句话付出什么代价。它取决于你刚才选的那一个。</p></article><article class="chapter" id="ch-5"><h2 class="ctitle">第 05 关 · 偷换的是限定词，不是事实</h2><p>上一关的答案是：偷换发生在限定词上。这一关要接着用它。</p>
+<h3>问</h3>
+<p>有人说：某某药治好了我邻居，所以它有效。这句话错在哪。</p>
+<p class="opt">A. 错在把个例当成普遍结论</p>
+<p class="opt">B. 错在没排除自愈</p>
+<p class="opt">C. 错在样本只有一个</p>
+<p class="opt">D. 错在药本身没效</p>
+<p class="pick">你的选择：＿＿　理由（一句）：＿＿</p>
+<h3>读</h3>
+<p><strong>《学会提问》</strong>，第 3 章，约 4 千字。（纸书第 47 页）</p>
+<p>盯住：作者怎么区分“结论可疑”和“推理形式可疑”。</p>
+<h3>判</h3>
+<details class="ans"><summary>答案与判断</summary><div class="a">正确项：A。为什么：个例只能证明"可能"，不能证明"通常"。限定词被从"有些人"换成了"人"。
+
+B 错在它只是 A 的一种成因；C 错在样本量是表象，问题在推论方向；D 是相反的直觉，药可能真有效，但这句话证明不了。
+
+〔例1〕同向：某人吃了某偏方退了烧，就说偏方治感冒。
+
+〔例2〕边界：如果邻居是在双盲试验里，同样一句话就成立了。
+
+〔例3〕迁移：一个学生补课提了分，就说补课有用，这是同一个偷换。</div></details>
+<h3>接</h3>
+<p>下一关要问的是：你愿意为这句话付出什么代价。它取决于你刚才选的那一个。</p></article><article class="chapter" id="ch-6"><h2 class="ctitle">第 06 关 · 偷换的是限定词，不是事实</h2><p>上一关的答案是：偷换发生在限定词上。这一关要接着用它。</p>
+<h3>问</h3>
+<p>有人说：某某药治好了我邻居，所以它有效。这句话错在哪。</p>
+<p class="opt">A. 错在把个例当成普遍结论</p>
+<p class="opt">B. 错在没排除自愈</p>
+<p class="opt">C. 错在样本只有一个</p>
+<p class="opt">D. 错在药本身没效</p>
+<p class="pick">你的选择：＿＿　理由（一句）：＿＿</p>
+<h3>读</h3>
+<p><strong>《学会提问》</strong>，第 3 章，约 4 千字。（纸书第 47 页）</p>
+<p>盯住：作者怎么区分“结论可疑”和“推理形式可疑”。</p>
+<h3>判</h3>
+<details class="ans"><summary>答案与判断</summary><div class="a">正确项：A。为什么：个例只能证明"可能"，不能证明"通常"。限定词被从"有些人"换成了"人"。
+
+B 错在它只是 A 的一种成因；C 错在样本量是表象，问题在推论方向；D 是相反的直觉，药可能真有效，但这句话证明不了。
+
+〔例1〕同向：某人吃了某偏方退了烧，就说偏方治感冒。
+
+〔例2〕边界：如果邻居是在双盲试验里，同样一句话就成立了。
+
+〔例3〕迁移：一个学生补课提了分，就说补课有用，这是同一个偷换。</div></details>
+<h3>接</h3>
+<p>下一关要问的是：你愿意为这句话付出什么代价。它取决于你刚才选的那一个。</p></article><article class="chapter" id="ch-7"><h2 class="ctitle">第 07 关 · 偷换的是限定词，不是事实</h2><p>上一关的答案是：偷换发生在限定词上。这一关要接着用它。</p>
+<h3>问</h3>
+<p>有人说：某某药治好了我邻居，所以它有效。这句话错在哪。</p>
+<p class="opt">A. 错在把个例当成普遍结论</p>
+<p class="opt">B. 错在没排除自愈</p>
+<p class="opt">C. 错在样本只有一个</p>
+<p class="opt">D. 错在药本身没效</p>
+<p class="pick">你的选择：＿＿　理由（一句）：＿＿</p>
+<h3>读</h3>
+<p><strong>《学会提问》</strong>，第 3 章，约 4 千字。（纸书第 47 页）</p>
+<p>盯住：作者怎么区分“结论可疑”和“推理形式可疑”。</p>
+<h3>判</h3>
+<details class="ans"><summary>答案与判断</summary><div class="a">正确项：A。为什么：个例只能证明"可能"，不能证明"通常"。限定词被从"有些人"换成了"人"。
+
+B 错在它只是 A 的一种成因；C 错在样本量是表象，问题在推论方向；D 是相反的直觉，药可能真有效，但这句话证明不了。
+
+〔例1〕同向：某人吃了某偏方退了烧，就说偏方治感冒。
+
+〔例2〕边界：如果邻居是在双盲试验里，同样一句话就成立了。
+
+〔例3〕迁移：一个学生补课提了分，就说补课有用，这是同一个偷换。</div></details>
+<h3>接</h3>
+<p>下一关要问的是：你愿意为这句话付出什么代价。它取决于你刚才选的那一个。</p></article><article class="chapter" id="ch-8"><h2 class="ctitle">第 08 关 · 偷换的是限定词，不是事实</h2><p>上一关的答案是：偷换发生在限定词上。这一关要接着用它。</p>
+<h3>问</h3>
+<p>有人说：某某药治好了我邻居，所以它有效。这句话错在哪。</p>
+<p class="opt">A. 错在把个例当成普遍结论</p>
+<p class="opt">B. 错在没排除自愈</p>
+<p class="opt">C. 错在样本只有一个</p>
+<p class="opt">D. 错在药本身没效</p>
+<p class="pick">你的选择：＿＿　理由（一句）：＿＿</p>
+<h3>读</h3>
+<p><strong>《学会提问》</strong>，第 3 章，约 4 千字。（纸书第 47 页）</p>
+<p>盯住：作者怎么区分“结论可疑”和“推理形式可疑”。</p>
+<h3>判</h3>
+<details class="ans"><summary>答案与判断</summary><div class="a">正确项：A。为什么：个例只能证明"可能"，不能证明"通常"。限定词被从"有些人"换成了"人"。
+
+B 错在它只是 A 的一种成因；C 错在样本量是表象，问题在推论方向；D 是相反的直觉，药可能真有效，但这句话证明不了。
+
+〔例1〕同向：某人吃了某偏方退了烧，就说偏方治感冒。
+
+〔例2〕边界：如果邻居是在双盲试验里，同样一句话就成立了。
+
+〔例3〕迁移：一个学生补课提了分，就说补课有用，这是同一个偷换。</div></details>
+<h3>接</h3>
+<p>下一关要问的是：你愿意为这句话付出什么代价。它取决于你刚才选的那一个。</p></article><article class="chapter" id="ch-9"><h2 class="ctitle">第 09 关 · 偷换的是限定词，不是事实</h2><p>上一关的答案是：偷换发生在限定词上。这一关要接着用它。</p>
+<h3>问</h3>
+<p>有人说：某某药治好了我邻居，所以它有效。这句话错在哪。</p>
+<p class="opt">A. 错在把个例当成普遍结论</p>
+<p class="opt">B. 错在没排除自愈</p>
+<p class="opt">C. 错在样本只有一个</p>
+<p class="opt">D. 错在药本身没效</p>
+<p class="pick">你的选择：＿＿　理由（一句）：＿＿</p>
+<h3>读</h3>
+<p><strong>《学会提问》</strong>，第 3 章，约 4 千字。（纸书第 47 页）</p>
+<p>盯住：作者怎么区分“结论可疑”和“推理形式可疑”。</p>
+<h3>判</h3>
+<details class="ans"><summary>答案与判断</summary><div class="a">正确项：A。为什么：个例只能证明"可能"，不能证明"通常"。限定词被从"有些人"换成了"人"。
+
+B 错在它只是 A 的一种成因；C 错在样本量是表象，问题在推论方向；D 是相反的直觉，药可能真有效，但这句话证明不了。
+
+〔例1〕同向：某人吃了某偏方退了烧，就说偏方治感冒。
+
+〔例2〕边界：如果邻居是在双盲试验里，同样一句话就成立了。
+
+〔例3〕迁移：一个学生补课提了分，就说补课有用，这是同一个偷换。</div></details>
+<h3>接</h3>
+<p>下一关要问的是：你愿意为这句话付出什么代价。它取决于你刚才选的那一个。</p></article><article class="chapter" id="ch-10"><h2 class="ctitle">第 10 关 · 偷换的是限定词，不是事实</h2><p>上一关的答案是：偷换发生在限定词上。这一关要接着用它。</p>
+<h3>问</h3>
+<p>有人说：某某药治好了我邻居，所以它有效。这句话错在哪。</p>
+<p class="opt">A. 错在把个例当成普遍结论</p>
+<p class="opt">B. 错在没排除自愈</p>
+<p class="opt">C. 错在样本只有一个</p>
+<p class="opt">D. 错在药本身没效</p>
+<p class="pick">你的选择：＿＿　理由（一句）：＿＿</p>
+<h3>读</h3>
+<p><strong>《学会提问》</strong>，第 3 章，约 4 千字。（纸书第 47 页）</p>
+<p>盯住：作者怎么区分“结论可疑”和“推理形式可疑”。</p>
+<h3>判</h3>
+<details class="ans"><summary>答案与判断</summary><div class="a">正确项：A。为什么：个例只能证明"可能"，不能证明"通常"。限定词被从"有些人"换成了"人"。
+
+B 错在它只是 A 的一种成因；C 错在样本量是表象，问题在推论方向；D 是相反的直觉，药可能真有效，但这句话证明不了。
+
+〔例1〕同向：某人吃了某偏方退了烧，就说偏方治感冒。
+
+〔例2〕边界：如果邻居是在双盲试验里，同样一句话就成立了。
+
+〔例3〕迁移：一个学生补课提了分，就说补课有用，这是同一个偷换。</div></details>
+<h3>接</h3>
+<p>十关走完。回到开局那一问：你现在还会被这句话骗到吗。</p></article><section class="sec" id="sec-appendix"><div class="sechead"><span class="num">附</span><h2>附录</h2><p class="dek">速查、名词、底本</p></div><div class="apx" id="ap-999"><h2 class="ctitle">底本与索引</h2><div class="tw"><table>
+<thead><tr><th>#</th><th>书</th><th>处置</th><th>理由</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>《学会提问》</td><td>读</td><td>独占前提清单</td></tr>
+</tbody></table></div>
+<h3>没答完的问题</h3>
+<ul>
+<li>拆穿之后怎么收场——下一批找谈判类。</li>
+</ul>
+<h3>下一次的钩子</h3>
+<p>下一批先补前提从哪来这一块。</p></div></section>
+<footer>
+  书中引文取自所列底本，短引随文标出说话人；转述与作者判断不加引号。凡标<span class="tagx">例</span>处为示例，标<span class="tagx bad">误</span>处为典型错误说法，供对照，不是主张。
+</footer>
+</div>
+<div id="jump">
+  <div class="panel" id="jumpPanel"></div>
+  <div class="row">
+    <button id="btnToc" title="章节目录（Esc 关闭）">目录</button>
+    <button id="btnTop" title="回到顶部">↑</button>
+  </div>
+</div>
+<script>
+(function(){
+  var bar=document.getElementById('bar'),
+      jump=document.getElementById('jump'),
+      panel=document.getElementById('jumpPanel'),
+      btnToc=document.getElementById('btnToc'),
+      btnTop=document.getElementById('btnTop'),
+      toc=document.querySelector('nav.toc');
+  var chs=[].slice.call(document.querySelectorAll('.chapter'));
+
+  // 把章节列表搬进浮动面板
+  var src=document.querySelector('nav.toc .tocch');
+  panel.innerHTML='<div class="ph">跳到</div>'+(src?src.innerHTML:'');
+  var links=[].slice.call(panel.querySelectorAll('a'));
+
+  // 章末换章
+  chs.forEach(function(ch,i){
+    function title(k){
+      var h=chs[k]&&chs[k].querySelector('h2');
+      return h?h.textContent.replace(/\\s+/g,' ').trim():'';
+    }
+    var d=document.createElement('div');d.className='chnav';
+    d.innerHTML=
+      (i>0?'<a href="#'+chs[i-1].id+'"><span class="k">上一章</span>'+title(i-1)+'</a>':'<span></span>')+
+      (i<chs.length-1?'<a class="nx" href="#'+chs[i+1].id+'"><span class="k">下一章</span>'+title(i+1)+'</a>':'');
+    ch.appendChild(d);
+  });
+
+  // 当前位置
+  var cur=-1;
+  function mark(){
+    var y=window.scrollY+140,n=-1;
+    for(var i=0;i<chs.length;i++){ if(chs[i].offsetTop<=y) n=i; }
+    if(n===cur)return; cur=n;
+    links.forEach(function(a,k){a.classList.toggle('cur',k===n)});
+  }
+  function onScroll(){
+    var h=document.documentElement;
+    var p=h.scrollTop/Math.max(1,(h.scrollHeight-h.clientHeight));
+    bar.style.width=(p*100).toFixed(2)+'%';
+    jump.classList.toggle('on',h.scrollTop>520);
+    mark();
+  }
+  document.addEventListener('scroll',onScroll,{passive:true});onScroll();
+  window.addEventListener('resize',mark);
+
+  btnTop.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'})});
+  btnToc.addEventListener('click',function(e){
+    e.stopPropagation();
+    var opening=!jump.classList.contains('open');
+    jump.classList.toggle('open',opening);
+    if(opening){
+      mark();
+      var c=panel.querySelector('a.cur');
+      if(c&&c.scrollIntoView) c.scrollIntoView({block:'nearest'});
+    }
+  });
+  document.addEventListener('click',function(e){
+    if(jump.classList.contains('open')&&!jump.contains(e.target)) jump.classList.remove('open');
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape') jump.classList.remove('open');
+  });
+  panel.addEventListener('click',function(e){
+    if(e.target.closest('a')) jump.classList.remove('open');
+  });
+
+  window.addEventListener('beforeprint',function(){
+    document.querySelectorAll('details').forEach(function(d){d.open=true});
+  });
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('a[href^="#"]');
+    if(!a)return;
+    var el=document.getElementById(a.getAttribute('href').slice(1));
+    if(el){e.preventDefault();el.scrollIntoView({behavior:'smooth',block:'start'});}
+  });
+})();
+</script>
+</body>
+</html>

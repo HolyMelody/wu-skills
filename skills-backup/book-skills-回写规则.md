@@ -1,16 +1,18 @@
-# book 三件套：回写规则
+# book 四件套：回写规则
 
 `book-distill`（拆书）、`book-merge`（合书）、`book-audit`（审稿）是一套，不是三个独立技能：
 `book-audit` 的 `references/standard.md` 就是判据主文件，`references/form-brief.md` 同时被写书两边引用，
 `audit_html.py`／`visual_scan.py`／`regress.py`／`dup_scan.py` 是三个技能共用的验收工具。
 所以**一起同步、一起提交**，不许单放一份——单放的后果是"审稿用新标准、写书用旧愿望"，五本书那个月就是这么坏掉的。
 
+`book-camp`（主题集训）是第四本：把一天的一批同主题书编成十二到二十四关的答题手册。它自带 `assets/` 与 `scripts/`，不与其他三本共享文件，但五律与 `book-distill` 同源，所以跟着同一个脚本、同一次提交走——单放它会漏掉五律的同步。
+
 ## 两处位置
 
 | 角色 | 路径 |
 | --- | --- |
-| 总本（这个仓库） | `D:\Wu\skills-backup\{book-distill,book-merge,book-audit}` |
-| 运行副本（豆包本地技能根） | `C:\Users\xyh\.agents\skills\{book-distill,book-merge,book-audit}` |
+| 总本（这个仓库） | `D:\Wu\skills-backup\{book-distill,book-merge,book-audit,book-camp}` |
+| 运行副本（豆包本地技能根） | `C:\Users\xyh\.agents\skills\{book-distill,book-merge,book-audit,book-camp}` |
 
 ## 四条命令
 
