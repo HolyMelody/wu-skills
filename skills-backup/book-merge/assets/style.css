@@ -50,10 +50,16 @@ body{
 /* 目录 */
 nav.toc{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:20px 0;margin:0 0 56px;font:400 15px/2 "PingFang SC","Microsoft YaHei",sans-serif}
 nav.toc b{display:block;font:600 13px/1.6 "PingFang SC",sans-serif;letter-spacing:.2em;color:var(--muted);margin-bottom:10px}
-nav.toc a{display:block;padding:4px 0;color:var(--ink2);text-decoration:none;white-space:normal}
+nav.toc a{display:flex;align-items:baseline;padding:4px 0;color:var(--ink2);text-decoration:none;white-space:normal}
+nav.toc .tt{flex:0 1 auto}
+nav.toc .td{flex:1 1 auto;min-width:1.2em;margin:0 8px 4px;border-bottom:1px dotted #d9cbb2}
+nav.toc .tp{flex:0 0 auto;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 nav.toc a:hover{color:var(--accent);border-bottom-color:var(--accent)}
 .tocch{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font:400 13px/2 "PingFang SC","Microsoft YaHei",sans-serif}
-.tocch a{display:block;margin-left:1.4em;padding:3px 0}
+.tocch a{display:flex;align-items:baseline;margin-left:1.4em;padding:3px 0}
+.tocch .tt{flex:0 1 auto}
+.tocch .td{flex:1 1 auto;min-width:1.2em;margin:0 8px 4px;border-bottom:1px dotted #d9cbb2}
+.tocch .tp{flex:0 0 auto;color:var(--muted);font-size:12px;font-variant-numeric:tabular-nums}
 .tocch a{color:#5f574b;text-decoration:none;white-space:normal}
 .tocch a:hover{color:var(--accent);border-bottom-color:var(--accent)}
 

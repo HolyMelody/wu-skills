@@ -190,8 +190,15 @@ def stamp(doc, folio_from=0, fmt="{n}"):
 
 def bookmarks(doc, entries, found):
     toc = [[min(lv, 3), label, found[aid] + 1] for aid, label, lv in entries if aid in found]
+    # 书签层级必须从 1 起：母版若把整本目录放在缩进容器里，条目层级会整体偏移，压到 1。
     if toc:
-        doc.set_toc(toc)
+        shift = toc[0][0] - 1
+        if shift:
+            toc = [[max(1, min(lv - shift, 3)), label, page] for lv, label, page in toc]
+        try:
+            doc.set_toc(toc)
+        except ValueError as e:
+            print(f"  书签跳过：{e}")
 
 
 def main():

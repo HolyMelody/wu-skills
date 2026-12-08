@@ -16,9 +16,32 @@ import html
 import os
 import re
 import sys
+import json
 from datetime import date
 
 # ---------------------------------------------------------------- 读取
+
+STYLE_FILE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),
+                          "references", "style-contract.md")
+
+
+def load_style(path=STYLE_FILE):
+    """版式数字的唯一真源：references/style-contract.md 里的 ```json 块。
+
+    以前这些数散在 SKILL 正文、CSS 变量和命令行缺省里，三处一漂移，
+    执行的人就只能停下来问"到底按哪个"。现在只有这一处，脚本读它。
+    """
+    try:
+        raw = read_file(path) or ""
+    except OSError:
+        return {}
+    m = re.search(r"```json\s*(\{.*?\})\s*```", raw, re.S)
+    if not m:
+        return {}
+    try:
+        return json.loads(m.group(1))
+    except ValueError:
+        return {}
 
 V3 = {
     "contract": "00-contract.md",
@@ -363,10 +386,14 @@ nav.toc{
   font:400 15px/2 "PingFang SC","Microsoft YaHei",sans-serif;
 }
 nav.toc b{display:block;font:600 13px/1.6 "PingFang SC",sans-serif;letter-spacing:.2em;color:var(--muted);margin-bottom:10px}
-nav.toc a{display:block;color:var(--ink2);text-decoration:none;padding:4px 0;white-space:normal;border-bottom:1px solid transparent}
+nav.toc a{display:flex;align-items:baseline;color:var(--ink2);text-decoration:none;padding:4px 0;white-space:normal;border-bottom:1px solid transparent}
 nav.toc a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+/* 目录右栏只有一个槽：屏上是章次（04·2），纸上由 to_pdf 覆盖成页码。百分比不进这个槽。 */
+nav.toc .tt{flex:0 1 auto}
+nav.toc .td{flex:1 1 auto;min-width:1.2em;margin:0 8px 4px;border-bottom:1px dotted #d9cbb2}
+nav.toc .tp{flex:0 0 auto;color:var(--muted);font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
 .tocch{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font:400 13px/2 "PingFang SC","Microsoft YaHei",sans-serif}
-.tocch a{display:block;color:#5f574b;text-decoration:none;padding:3px 0;margin-left:1.4em;white-space:normal;border-bottom:1px solid transparent}
+.tocch a{display:flex;align-items:baseline;color:#5f574b;text-decoration:none;padding:3px 0;margin-left:1.4em;white-space:normal;border-bottom:1px solid transparent}
 .tocch a:hover{color:var(--accent);border-bottom-color:var(--accent)}
 
 /* 区块 */
@@ -690,7 +717,8 @@ def build(data, title, author, subtitle="", edition=""):
 
     toc = []
     for sid, num, name, dek, _ in secs:
-        toc.append(f'<a href="#{sid}">{num} {name}</a>')
+        toc.append(f'<a href="#{sid}"><span class="tt">{name}</span>'
+                   f'<span class="td"></span><span class="tp">{num}</span></a>')
 
     body = []
     for sid, num, name, dek, content in secs:
@@ -703,8 +731,13 @@ def build(data, title, author, subtitle="", edition=""):
 
     ch_list = ""
     if ch_ids:
+        # 分章精读里的每章，右栏给章次号：所属部分号 · 章序（04·1、04·2…），章序不补零。
+        # 号由脚本按序算，作者不手写——手写就会和各书各自的编号体例打架。
+        part = next((n for s, n, _, _, _ in secs if s == "sec-chapters"), "04")
         ch_list = '<div class="tocch">' + "".join(
-            f'<a href="#{i}">{html.escape(t)}</a>' for i, t in zip(ch_ids, ch_titles)
+            f'<a href="#{i}"><span class="tt">{html.escape(t)}</span>'
+            f'<span class="td"></span><span class="tp">{part}·{k}</span></a>'
+            for k, (i, t) in enumerate(zip(ch_ids, ch_titles), 1)
         ) + "</div>"
 
     today = date.today().strftime("%Y.%m.%d")
@@ -761,9 +794,13 @@ def main():
     ap.add_argument("--author", default="")
     ap.add_argument("--subtitle", default="")
     ap.add_argument("--edition", default="", help="底本：版本、译者、出版信息，落在扉页")
-    ap.add_argument("--cols", type=int, default=31,
-                    help="一行多少字，默认 31（合格 28–38）。版心由它反推，不手填宽度")
+    ap.add_argument("--cols", type=int, default=None,
+                    help="一行多少字。缺省取 references/style-contract.md 里的 cols（现为 31）")
     a = ap.parse_args()
+    st = load_style()
+    a.cols = a.cols or st.get("cols", 31)
+    fs = st.get("font_px", 17)
+    pad = st.get("pad_px", 28)
 
     if not os.path.isdir(a.directory):
         sys.exit(f"目录不存在: {a.directory}")
@@ -771,13 +808,12 @@ def main():
     if not data:
         sys.exit("目录里没有可读的 md 文件")
     out = decorate(build(data, a.title, a.author, a.subtitle, a.edition))
-    fs = 17
     out = out.replace("--cols:31;", f"--cols:{a.cols};")
     # 落成字面值：var()/calc() 会让第三方体检工具读不到版心与字号
     out = out.replace("font-size:var(--fs)", f"font-size:{fs}px")
     out = out.replace("calc(var(--cols) * var(--fs) + var(--pad) * 2)",
-                      f"{a.cols * fs + 56}px")
-    out = out.replace("var(--pad)", "28px")
+                      f"{a.cols * fs + pad * 2}px")
+    out = out.replace("var(--pad)", f"{pad}px")
     with open(a.output, "w", encoding="utf-8") as f:
         f.write(out)
     print(f"OK  {a.output}  {len(out):,} 字符  章节 {out.count('class=\"chapter\"')}"

@@ -464,9 +464,11 @@ def main():
     # 目录条目：先找 nav/带 toc 字样的容器里的锚点，再退回全书的章级锚点。
     # 只认某本书的私有类名（如 .it）会把其它书的目录一律数成 0。
     toc = 0
+    tocblk = ""
     for blk in re.findall(r'<(?:nav|div|section)[^>]*class="[^"]*toc[^"]*"[^>]*>.*?</(?:nav|div|section)>',
                           html, flags=re.S | re.I):
         toc += len(re.findall(r'<a\s[^>]*href="#', blk))
+        tocblk += blk
     if not toc:
         toc = len(re.findall(r'<a\s[^>]*href="#(?:ch|sec)-', html))
     ext = re.findall(r'<(?:link|script)[^>]+(?:href|src)\s*=\s*"(?!data:|https?:)([^"]+)"', html, flags=re.I)
@@ -489,6 +491,18 @@ def main():
         add("否决", "V4", f"图片路径不可解析 {len(missing_img)} 张", ", ".join(missing_img[:3]))
     if dd and dd[2]:
         add("缺陷", "F4", f"双目录文件名差集 {len(dd[2])} 个", ", ".join(dd[2][:4]))
+    # 目录右栏写什么：章次（04·2）是读者复述位置用的，百分比是构建器的位移量，没用。
+    # 两处都要查：右栏百分比、把节藏进折叠。
+    if tocblk:
+        pcts = re.findall(r'>\s*\d{1,3}(?:\.\d)?\s*%', tocblk)
+        if pcts:
+            add("缺陷", "F5", f"目录右栏用百分比 {len(pcts)} 处",
+                "读者复述位置要章次号（04·2），不要占全书几成")
+        folds = re.findall(r"<summary[^>]*>(.*?)</summary>", tocblk, flags=re.S | re.I)
+        if folds:
+            hid = sum(1 for s in folds if re.search(r"展开\s*\d+\s*节", plain(s)))
+            add("缺陷", "F6", f"目录折叠 {len(folds)} 处，其中写明藏了几节 {hid} 处",
+                ("、".join(plain(s).strip()[:12] for s in folds[:3])))
     if ind:
         sel, val = ind
         if not re.fullmatch(r"2(\.0)?em", val):

@@ -254,8 +254,15 @@ def main():
 .titlepage .t3{font-size:13px;color:var(--muted);line-height:1.9;margin:0}
 """
 
-    toc_ch = "".join(f'<a href="#{i}">{html.escape(t)}</a>' for t, _, i in chapters)
-    toc_ap = "".join(f'<a href="#{i}">{html.escape(t)}</a>' for t, _, i in apps)
+    # 目录右栏只放章次号：单层章两位（01、02），附录用「附1」。号由脚本按序算，作者不手写。
+    toc_ch = "".join(
+        f'<a href="#{i}"><span class="tt">{html.escape(t)}</span>'
+        f'<span class="td"></span><span class="tp">{k:02d}</span></a>'
+        for k, (t, _, i) in enumerate(chapters, 1))
+    toc_ap = "".join(
+        f'<a href="#{i}"><span class="tt">{html.escape(t)}</span>'
+        f'<span class="td"></span><span class="tp">附{k}</span></a>'
+        for k, (t, _, i) in enumerate(apps, 1))
 
     parts = []
     if front:
