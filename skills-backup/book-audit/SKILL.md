@@ -5,7 +5,7 @@ description: 审一本书稿是否达到出版标准，产出带位置的必改�
 
 # 书稿审读
 
-判据只有一份：`references/standard.md`（书名《书稿质量标准》v2.7）。本文件是入口，负责流程、口径与判决；逐条判定表在 `references/checklist.md`，意见单模板在 `references/opinion-form.md`，形态契约模板在 `references/form-brief.md`（写书端 `book-distill`／`book-merge` 共用，主文件在此）。
+判据只有一份：`references/standard.md`（书名《书稿质量标准》v2.8）。本文件是入口，负责流程、口径与判决；逐条判定表在 `references/checklist.md`，意见单模板在 `references/opinion-form.md`，形态契约模板在 `references/form-brief.md`（写书端 `book-distill`／`book-merge` 共用，主文件在此）。
 
 **改这个技能之前，先读一遍 `references/evolution-log.md`。** 那里一格一次事故，记的是"缺了哪个控制维度"，防同一个根因换个症状回来。
 
