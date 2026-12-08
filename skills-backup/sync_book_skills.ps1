@@ -1,4 +1,4 @@
-param([switch]$Push, [switch]$Pull, [switch]$Backup, [switch]$Status)
+param([switch]$Push, [switch]$Pull, [switch]$Backup, [switch]$Status, [switch]$Force)
 
 # 三本技能（book-distill / book-merge / book-audit）总本与运行副本的对账。
 # 这三个是一套：共享 form-brief.md 与 standard.md，还共用 audit 的四个脚本，
@@ -34,6 +34,20 @@ if ($Backup) {
 
 if ($Push -or $Pull) {
     $from, $to = if ($Push) { @($master, $run) } else { @($run, $master) }
+    # 镜像会删掉目标侧多出来的文件。2026-12-08 就是这么把新写的 header_scan.py 删掉的：
+    # 总本还没收到、就往下推，脚本以为那是多余文件。所以先查一遍，有"只在目标侧"的就停。
+    $doomed = @()
+    foreach ($n in $names) {
+        $a = Get-Map (Join-Path $from $n)
+        $b = Get-Map (Join-Path $to $n)
+        $doomed += @($b.Keys | Where-Object { -not $a.ContainsKey($_) } | ForEach-Object { "$n/$_" })
+    }
+    if ($doomed.Count -gt 0 -and -not $Force) {
+        "目标侧有 $($doomed.Count) 个文件在来源里不存在，镜像会删掉它们："
+        $doomed | Select-Object -First 10 | ForEach-Object { "    $_" }
+        "确认要删就加 -Force；如果那是不该丢的新文件，先反向同步（-Push 之前应确认方向）或手工补齐再加 -Force。"
+        return
+    }
     foreach ($n in $names) {
         & robocopy (Join-Path $from $n) (Join-Path $to $n) /MIR /XD __pycache__ /NFL /NDL /NJH /NJS /NP > $null
         $code = $LASTEXITCODE
