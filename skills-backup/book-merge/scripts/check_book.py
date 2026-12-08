@@ -45,6 +45,13 @@ CJK = re.compile(r"[\u4e00-\u9fa5]")
 WEN = "矣焉哉兹迄庶奚"
 DENOM_FLOOR = 3000
 
+# 模糊归因：AI 指纹里唯一一条同时违反证据分层的——"专家认为""研究表明"却不给书名页次，
+# 等于把〔软〕写成〔硬〕的样子。只报提醒，同句或邻句有出处就放过。
+VAGUE_ATTR = re.compile(
+    r"(专家(认为|指出|表示|称)|学者(认为|指出)|研究(表明|显示|发现)|"
+    r"数据(表明|显示|证明)|业内(认为|指出)|有(人|论者)(认为|指出)|"
+    r"普遍(认为|看法)|众所周知|业界(认为|共识))")
+
 # 形态（成书愿景）：判断管内容，这一行管形态。形容词一出现，形态就没人负责了。
 FORM_ADJ = ["质感", "高级", "大气", "呼吸感", "爱不释手", "精美", "格调"]
 FORM_KEYS = [("读者", "读者与场景"), ("愿景", "一句话愿景"),
@@ -238,6 +245,12 @@ def main():
 
         if lo <= k <= hi:
             lens.append(hz)
+            # 模糊归因：把〔软〕写成〔硬〕。同句或邻句带《书名》、年份、页次就放过
+            for m in VAGUE_ATTR.finditer(prose):
+                seg = prose[max(0, m.start() - 40): m.end() + 60]
+                if re.search(r"《|【|\d{4}|第\s*\d+\s*[页章]|参见|引自|转述", seg):
+                    continue
+                warns.append(f"{base} 模糊归因「{m.group(0)}」：没有出处，补书名页次或降成〔软〕")
             if avg > a.max_avg:
                 warns.append(f"{base} 句子均长 {avg:.1f} 字，超过 {a.max_avg}，读起来会喘")
             if long_pct > a.max_long:

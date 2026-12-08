@@ -79,7 +79,7 @@ description: 多书合成。把 2–5 本同主题的书拆开、对齐、对撞
 
 **6 写。** 每章先给一个具体场面，让读者自己判；判完拆，拆完给工具，工具之后给回案。章末 2–3 个折叠自测，答案是"怎么想"，不是"对不对"。每章至少一处〔综〕，标 `<p class="syn">`。
 
-**7 校。** 跑 `scripts/check_book.py`。它查十件事：引文回源、单本占比、每章对撞数、题记位置与处数、每章字数、引文密度、每章引文条数、章长极差、〔综〕层数（`--syn 1`）、判断页与对齐表（`--judge`）；另报三个通俗度指标。错一条改一条，提醒也要清零。
+**7 校。** 跑 `scripts/check_book.py`。它查十件事：引文回源、单本占比、每章对撞数、题记位置与处数、每章字数、引文密度、每章引文条数、章长极差、〔综〕层数（`--syn 1`）、判断页与对齐表（`--judge`）；另报三个通俗度指标，以及**模糊归因**（"专家认为""研究表明"而同句没有书名、年份、页次——这是把〔软〕写成〔硬〕，见 `references/ai-tells.md`）。错一条改一条，提醒也要清零。
 
 **8 生成与交付。** `assets/build_book.py <书目录> <输出.html> --title "书名" --subtitle "副题" --edition "底本：版本、译者、出版信息"` 出单文件 HTML（含悬浮目录、回顶、书籍排版）。
 
@@ -155,7 +155,8 @@ description: 多书合成。把 2–5 本同主题的书拆开、对齐、对撞
 - `references/corpus-and-collision.md`：可用性判定、选书判据、对撞矩阵、章节分配、什么该丢什么必须保。
 - `references/form-brief.md`：成书愿景五格（读者与场景／一句话愿景／自由区三条／硬线五条／参照一处），写进 `00` 号文件，与判断并列。主文件在 book-audit，改动先改那边再复制过来。
 - `references/judgment-and-alignment.md`：判断页怎么写、对齐表怎么建、〔综〕层怎么长出来、未决栏怎么落。
-- `references/style-contract.md`：读者假设、引文三档、先场景后概念、术语密度、版式、禁写清单。
+- `references/style-contract.md`：读者假设、引文三档、先场景后概念、术语密度、版式、禁写清单，以及「七之三、尺子」——版式数字的唯一真源（JSON 块，脚本读它）。
+- `references/ai-tells.md`：去 AI 味六家族（主文件在 book-distill，改动先改那边再复制过来）。落笔前读，只有"模糊归因"进校验器。
 - `references/pipeline.md`：目录契约、十条命令、校验器规则、生成器的三个必查点、Windows 坑。
 - `scripts/`：`extract.py` 抽全文、`probe.py` 查原句、`slice.py` 切段通读、`fix_quotes.py` 修引号、`check_book.py` 校验。
 - `assets/`：`build_book.py` 生成单文件 HTML、`style.css` 书籍排版、`app.js` 目录与回顶。
