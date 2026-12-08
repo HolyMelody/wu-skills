@@ -1,0 +1,41 @@
+# book 三件套：回写规则
+
+`book-distill`（拆书）、`book-merge`（合书）、`book-audit`（审稿）是一套，不是三个独立技能：
+`book-audit` 的 `references/standard.md` 就是判据主文件，`references/form-brief.md` 同时被写书两边引用，
+`audit_html.py`／`visual_scan.py`／`regress.py`／`dup_scan.py` 是三个技能共用的验收工具。
+所以**一起同步、一起提交**，不许单放一份——单放的后果是"审稿用新标准、写书用旧愿望"，五本书那个月就是这么坏掉的。
+
+## 两处位置
+
+| 角色 | 路径 |
+| --- | --- |
+| 总本（这个仓库） | `D:\Wu\skills-backup\{book-distill,book-merge,book-audit}` |
+| 运行副本（豆包本地技能根） | `C:\Users\xyh\.agents\skills\{book-distill,book-merge,book-audit}` |
+
+## 四条命令
+
+```powershell
+$s = "D:\Wu\skills-backup\sync_book_skills.ps1"
+& $s            # 只报告：文件数、只在总本的、只在运行的、内容不同的
+& $s -Push      # 总本 → 运行副本（镜像，会删掉运行副本里多出来的文件）
+& $s -Pull      # 运行副本 → 总本
+& $s -Backup    # 三个技能打一个 zip 进 _archive，文件名带时间
+```
+
+**铁律：改完运行副本要 `-Pull` 收回总本；改完总本要 `-Push` 发出去。只往下发不往回写，总本会退化成没人用的旧备份。两边都动过，先跑一次不带参数的对账，看清差异再决定方向。**
+
+## 这个仓库里还管着什么
+
+- `references/standard.md` 是 `D:\Book\history&&eco\书稿质量标准.md` 的副本，**主文件在书稿那一侧**。改判据先改主文件，改完 `Copy-Item` 覆盖过来，再 `-Push`。
+- `references/form-brief.md` 主文件在 `book-audit\references\`，两份副本在 `book-distill\references\` 与 `book-merge\references\`，三份必须同源。
+- `build_html.py`（拆书模板）与 `assets\style.css` + `assets\build_book.py`（合书模板）共用同一组版式数字，见标准 16.5；改一边必须改另一边。
+- 派生脚本 `to_epub.py`／`to_pdf.py`／`quote_check.py` 在两个技能里各存一份，同源，改一处要同步另一处。
+
+## 提交习惯
+
+一次提交只做一件事，提交信息写清"改了什么 + 为什么"，例如：
+
+```
+book-audit: 新增 regress.py / dup_scan.py，审稿从全量改为差量
+book-distill: 模板按标准 5.x 收口（版心由行长反推、字号 8 级、目录块级）
+```

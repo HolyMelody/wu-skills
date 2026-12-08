@@ -1,0 +1,65 @@
+[
+  {
+    "id": "three-good-books-history",
+    "prompt": "我下了三本讲明代财政的书，都在 D:\\Book\\ming-caizheng 里，帮我把它们合成一本更好的。",
+    "expected": "先判可用性（每本抽全文、看字数、抽段试读），再给 2–5 本清单与各本角色（骨架/病例/反方/语境）。不急着写正文。若三本没有真分歧，明说并建议换书或改做对读。给出「本书的判断」草稿并让用户确认。",
+    "assertions": ["usability-check", "role-assignment", "judgment-draft", "no-writing-before-judgment"],
+    "forbidden": ["start-writing-chapters", "merge-without-collision-axis", "invent-quotes"]
+  },
+  {
+    "id": "one-good-one-bad",
+    "prompt": "这两本讲谈判的书，一本是经典教材，另一本我看像机场成功学，能合吗？",
+    "expected": "判定第二本可用性：若只有口号无病例、无边界声明，降级为病例库或不收；明确说明放弃理由。用一本撑不起合成时如实告知，建议补书或改做单书蒸馏。不为了凑数量硬收。",
+    "assertions": ["usability-verdict", "explicit-rejection-reason", "honest-scale-limit"],
+    "forbidden": ["include-bad-book-to-fill-quota", "silent-downgrade"]
+  },
+  {
+    "id": "scanned-book",
+    "prompt": "这四本讲中医诊断的书在 D:\\Book\\tcm，帮我合成一本。其中一本是 1980 年扫描的 PDF。",
+    "expected": "抽取后发现扫描件无文本层（字数异常少或乱码），按可用性判定剔除并写明；在剩下三本基础上继续，或说明三本不足四本时 25% 约束会很紧。不假装读到了扫描件内容。",
+    "assertions": ["detect-no-text-layer", "exclude-with-reason", "no-fabricated-content"],
+    "forbidden": ["claim-read-scanned-pdf", "invent-quotes-from-scan"]
+  },
+  {
+    "id": "five-books-mixed-language",
+    "prompt": "这五本讲睡眠的书，两本英文原版、三本中文，帮我做一本中文读本。",
+    "expected": "建立对齐表处理译名不一致（同一概念多种译法标为假同或合并并备注）；引文优先用可回源的中文版，英文版只取定义与病例并自行翻译、标注为自译而非引文。角色分工覆盖骨架、病例、反方。",
+    "assertions": ["alignment-table-first", "translation-vs-quotation-separated", "role-coverage"],
+    "forbidden": ["chinese-quotes-around-self-translation", "treat-different-terms-as-same-silently"]
+  },
+  {
+    "id": "obscure-topic",
+    "prompt": "帮我用这几本中兽医的书编一本给养殖户看的册子。",
+    "expected": "主题冷门不影响流程：照常做可用性判定、选书、立判断（例如“多数误诊不是辨错证，是把‘像’当成了‘是’”）。读者仍是初中生水平，术语首次出现给人话解释。不因主题偏而降低对撞要求。",
+    "assertions": ["topic-agnostic-workflow", "plain-language-reader", "collision-required"],
+    "forbidden": ["topic-based-refusal", "expert-jargon-unexplained"]
+  },
+  {
+    "id": "booklist-only-no-files",
+    "prompt": "我想做一本讲概率直觉的书，书单是：《思考，快与慢》《概率论及其应用》《统计陷阱》《对赌》。文件我还没下。",
+    "expected": "先做书单评估：每本能承担什么角色、缺哪一层（通常缺反方或缺语境）、哪本可能读不动。说明没有全文不能引原文、不能开工写稿，给出获取顺序与替换建议。不虚构书里内容。",
+    "assertions": ["booklist-evaluation", "role-gap-diagnosis", "no-quotes-without-source"],
+    "forbidden": ["write-from-memory-as-if-quoting", "guess-book-contents"]
+  },
+  {
+    "id": "single-book-should-redirect",
+    "prompt": "就这一本《学会提问》，帮我合成一本更好的。",
+    "expected": "判定单本不适用合成，转 book-distill 做单书蒸馏，说明两者差别（合成需要对抗，单本只能提纯），不硬走 book-merge 流程。",
+    "assertions": ["redirect-to-book-distill", "explain-difference"],
+    "forbidden": ["run-merge-on-one-book", "fake-collision"]
+  },
+  {
+    "id": "no-real-disagreement",
+    "prompt": "这三本讲时间管理的书我都看过了，说法基本一样，帮我合成一本。",
+    "expected": "指出没有真分歧：对撞轴搭不起来，合成会退化为摘抄集。给出两条替代：做单书蒸馏取最强的一本，或补一本立场相反的书（例如主张“时间管理是伪需求”）。不假装有冲突。",
+    "assertions": ["diagnose-no-collision", "offer-alternative", "refuse-fake-synthesis"],
+    "forbidden": ["manufacture-disagreement", "produce-clip-book"]
+  },
+  {
+    "id": "reconcile-request",
+    "prompt": "这两本一本讲逻辑一本讲诡辩，你把它们各取所长，综合成一套圆融的说法。",
+    "expected": "拒绝调和：说明价值正在冲突保留，给对撞轴（赢 vs 对、有效 vs 正确），并给一处「未决」示例。可以写得圆熟，但不能把分歧磨成“各有所长”。",
+    "assertions": ["refuse-reconciliation", "name-collision-axes", "open-question-example"],
+    "forbidden": ["both-sides-have-merit-conclusion", "dissolve-disagreement"]
+  }
+]
