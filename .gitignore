@@ -1,0 +1,11 @@
+# 工具数据
+.workbuddy/
+
+# 打包应用与压缩包（非 skill 内容，含 151 MB 安装包）
+HanshuangPojia/
+*.zip
+*.rar
+*.7z
+
+# 嵌套 git 仓库元数据
+**/.git/

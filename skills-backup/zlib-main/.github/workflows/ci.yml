@@ -1,0 +1,216 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  # Re-run on main by hand, for example to see how long a warm cache makes it.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new push to a pull request cancels its older run. Runs on main are keyed by
+# commit, so every commit that lands is checked and none is cancelled.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  # Whether the change can affect the Go build or tests. The Go jobs below are
+  # skipped, not left unrun, when it cannot, so `ci-ok` still reports a result;
+  # workflow-level `paths` filters would leave required checks pending.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.filter.outputs.go }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # scripts/ci-changes.mjs holds the rule and its tests. Without a range to
+      # compare, or if git cannot read it, the Go jobs run.
+      - id: filter
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          case "$EVENT" in
+            pull_request) range="$BASE...$HEAD" ;;
+            push) range="$BEFORE..$AFTER" ;;
+            *) range="" ;;
+          esac
+          if [ -n "$range" ] && files=$(git diff --name-only "$range"); then
+            printf '%s\n' "$files" | node scripts/ci-changes.mjs >> "$GITHUB_OUTPUT"
+          else
+            echo "Go jobs run: no comparable range for this $EVENT event" >&2
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  # Fast checks that cover docs, skills and the node scripts; they run on every
+  # change.
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '22'
+
+      - name: Check plugin skills
+        run: node scripts/sync-plugin-skills.mjs --check
+
+      - name: Check docs privacy
+        run: node scripts/check-docs.mjs
+
+      - name: Test scripts
+        run: node --test scripts/*.test.mjs
+
+  build:
+    needs: changes
+    if: needs.changes.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: go
+        uses: ./.github/actions/setup-go
+        with:
+          cache-key: build
+
+      - name: Tidy
+        run: go mod tidy -diff
+
+      - name: Vet
+        run: go vet ./...
+
+      - name: Build
+        run: go build ./...
+
+      - if: github.ref == 'refs/heads/main'
+        uses: ./.github/actions/save-go-cache
+        with:
+          key: ${{ steps.go.outputs.cache-primary-key }}
+
+  # Type-check every release target, including build-tagged files and tests;
+  # scripts/check.sh runs the same loop before each commit. One job per OS
+  # keeps the six targets from running one after another.
+  vet:
+    needs: changes
+    if: needs.changes.outputs.go == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        goos: [linux, darwin, windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: go
+        uses: ./.github/actions/setup-go
+        with:
+          cache-key: vet-${{ matrix.goos }}
+
+      - name: Vet ${{ matrix.goos }}
+        run: |
+          for arch in amd64 arm64; do
+            echo "go vet ${{ matrix.goos }}/$arch"
+            GOOS=${{ matrix.goos }} GOARCH=$arch CGO_ENABLED=0 go vet ./...
+          done
+
+      - if: github.ref == 'refs/heads/main'
+        uses: ./.github/actions/save-go-cache
+        with:
+          key: ${{ steps.go.outputs.cache-primary-key }}
+
+  # Path handling, file names and terminal detection differ per OS, so the
+  # tests run natively on each platform zlib is released for. Linux also runs
+  # them with the race detector, instead of a second run in another job.
+  test:
+    needs: changes
+    if: needs.changes.outputs.go == 'true'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        include:
+          - os: ubuntu-latest
+            race: -race
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: go
+        uses: ./.github/actions/setup-go
+        with:
+          cache-key: test-${{ matrix.os }}
+
+      - name: Test
+        run: go test ${{ matrix.race }} ./...
+      - if: github.ref == 'refs/heads/main'
+        uses: ./.github/actions/save-go-cache
+        with:
+          key: ${{ steps.go.outputs.cache-primary-key }}
+
+
+  # A change without Go skips this; govulncheck.yml still scans main daily for
+  # newly published advisories.
+  govulncheck:
+    needs: changes
+    if: needs.changes.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: go
+        uses: ./.github/actions/setup-go
+        with:
+          cache-key: govulncheck
+
+      # govulncheck checks the standard library of the go it runs, so print
+      # the version to make a toolchain mismatch with go.mod visible.
+      - name: Go version
+        run: go version
+
+      - name: govulncheck
+        run: go run golang.org/x/vuln/cmd/govulncheck@v1.9.0 ./...
+
+      - if: github.ref == 'refs/heads/main'
+        uses: ./.github/actions/save-go-cache
+        with:
+          key: ${{ steps.go.outputs.cache-primary-key }}
+
+  # The one check to require before merging. A skipped matrix job reports as
+  # `test`, not `test (ubuntu-latest)`, so requiring the jobs themselves would
+  # wait forever on a docs change. This passes only if `changes` and `checks`
+  # succeeded and, unless the change was found not to need them, the Go jobs
+  # succeeded too.
+  ci-ok:
+    if: always()
+    needs: [changes, checks, build, vet, test, govulncheck]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check every job's result
+        env:
+          NEEDS: ${{ toJSON(needs) }}
+          GO: ${{ needs.changes.outputs.go }}
+        run: |
+          echo "$NEEDS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
+          required="changes checks"
+          if [ "$GO" != "false" ]; then required="$required build vet test govulncheck"; fi
+          failed=""
+          for job in $required; do
+            result=$(echo "$NEEDS" | jq -r --arg job "$job" '.[$job].result')
+            [ "$result" = "success" ] || failed="$failed $job($result)"
+          done
+          if [ -n "$failed" ]; then
+            echo "::error::required jobs did not succeed:$failed"
+            exit 1
+          fi
+          echo "go=$GO; all required jobs succeeded"

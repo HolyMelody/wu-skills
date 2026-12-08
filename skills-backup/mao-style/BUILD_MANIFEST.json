@@ -1,0 +1,37 @@
+{
+  "tool": "cangjie-tools v2.5.0",
+  "published_hashes": {
+    "references\\capabilities\\anti-patterns.md": "2d2cfeaa4745968d541e069fb3fc953cc32d6e456fe9d54cda22e45dc0e72170",
+    "references\\capabilities\\argument-structure.md": "6cf810483bd27821528cd857b1d978f24775bc7f995d2d3a1291c6204a61d36d",
+    "references\\capabilities\\golden-line.md": "a09a20bdc780d4a3ab39623183b5ada16f7c9b26a3e9b76b15751cc999489d69",
+    "references\\capabilities\\plain-language.md": "ed3f2c62c2fb1e535de57f2b69ebab9663eda3ae27212157d187be65fc9559f6",
+    "references\\capabilities\\plain-structure.md": "d3b09459381c5472832d19a1e3755f16db7b3dc3f4a598ff6ca4c63ddd8776b4",
+    "references\\capabilities\\thinking-ops.md": "86bec3f2b5a689c64a631ae472d8796359aaf4833e756ca45dd5ef773154911b",
+    "references\\capability-index.md": "c9de7965b3f317eb62937287f7b93d852c1fc7d19bf63086635db3b84722b6db",
+    "references\\cheatsheet.md": "ff6532552bd4d94157495c2362a3fcab51d475f7508eccfe96eef25f93b03630",
+    "references\\glossary.md": "d5d73d412964bb4d1f0f64bc42f7c13d26d8006f5a20e1e5b59162f47de63975",
+    "references\\overview.md": "1d0bf31a0c7a0caba4e0e85af3c4d8508bf4cac43f97433ffdfc0734b213e920",
+    "resources\\exemplars.md": "31b4b887468bc0fb508f7d0456598fa965a88a46673b270a344af3f4c71d7a34",
+    "SKILL.md": "f8a9d9f9dac5bf40c5ff35a79cbb18368475e07df8b9ebc49b61f68d77d3cfe6"
+  },
+  "note": "update/重编译前比对 published_hashes；检测到本地手改不得静默覆盖",
+  "bundle_id": "bundle.mao-style",
+  "bundle_sha256": "8da718dce0bea408c6fba643f193049f0519385ecd3f467a19a91afc8c99bc22",
+  "variant": "single",
+  "run_id": "run-20261204-231843-0c0059",
+  "decision": {
+    "schema_version": 1,
+    "requested": "single",
+    "selected": "single",
+    "decision_policy": "single-first-v1",
+    "skill_budget": 8,
+    "promoted_count": 0,
+    "capability_count": 6,
+    "reasons": [
+      "用户显式选择 single，auto 决策器不覆盖用户选择"
+    ],
+    "alternative": "compact pack（1 个来源路由入口 + 0 个晋级 Skill，共 1 个可发现入口）",
+    "user_confirmed": true,
+    "preserve_strategy_on_update": true
+  }
+}

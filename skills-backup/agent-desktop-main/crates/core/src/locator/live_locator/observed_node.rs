@@ -1,0 +1,26 @@
+use crate::refs::RefPath;
+
+use super::{LocatorEvidence, ObservationCompleteness};
+
+#[derive(Debug, Clone)]
+pub struct ObservedNode {
+    pub(crate) evidence: LocatorEvidence,
+    pub(crate) path: RefPath,
+    pub(crate) children: Vec<u32>,
+    pub(crate) document_order: u32,
+    pub(crate) completeness: ObservationCompleteness,
+    pub(crate) children_count: Option<u32>,
+    pub(crate) ref_id: Option<String>,
+    pub(crate) native_id_is_positional: bool,
+}
+
+impl ObservedNode {
+    /// A container that holds more children than were read cannot support any
+    /// verdict about the elements it might hide, however many it did list.
+    pub(crate) fn omits_descendants(&self) -> bool {
+        !self.completeness.subtree_complete
+            || self
+                .children_count
+                .is_some_and(|count| count as usize > self.children.len())
+    }
+}

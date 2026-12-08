@@ -1,0 +1,109 @@
+{
+  "_说明": "本机为 4 核 8 线程，且已实测发生过两次过热断电关机。档位是按实测曲线定的，不是按 1/8 理论值算的。改任何一项前先看 references/机器档案.md。",
+  "machine": {
+    "cpu": "11th Gen Intel Core i5-11300H",
+    "model": "小新 Pro14 2021 (82NC)",
+    "cores_physical": 4,
+    "cores_logical": 8,
+    "ram_gb": 16,
+    "gpu": "Iris Xe 核显（无独显）",
+    "note": "35W 标压 U 塞在 14 寸薄机身。已发生 3 次疑似过热断电关机（Kernel-Power 41, BugcheckCode=0），冷却 40 分钟才能再开机。"
+  },
+  "thermal": {
+    "_说明": "温度优先于占用率。占用率只是代理指标，温度才是断电的直接原因。温度源优先级：LibreHardwareMonitor 的 HTTP 接口（需桌面「启动硬件监控.bat」以管理员常驻并勾上 Web Server）→ HWiNFO CSV 日志。两条都读不到时自动退回占用率+负载预算模式，并在日志里写明降级原因，不静默失效。",
+    "enabled": true,
+    "source": "lhm",
+    "lhm_url": "http://127.0.0.1:8085/data.json",
+    "log_path": null,
+    "search_dirs": [
+      "D:/OCR/_thermal",
+      "C:/Users/xyh/Documents",
+      "C:/Users/xyh/Desktop",
+      "D:/OCR"
+    ],
+    "fresh_s": 20,
+    "pause_c": 89,
+    "stop_c": 94,
+    "resume_c": 80
+  },
+  "budget": {
+    "_说明": "热量是时间积分，跑一整天是最危险的用法。max_minutes 是单次墙钟上限（0 表示不限，不推荐）；累计「占用≥hot_threshold_pct」达 hot_minutes_before_rest 就强制长休 long_rest_s。",
+    "max_minutes": 60,
+    "hot_minutes_before_rest": 22,
+    "hot_threshold_pct": 60,
+    "long_rest_s": 240
+  },
+  "thresholds": {
+    "high": 75,
+    "resume": 50,
+    "critical": 85,
+    "high_sustain_s": 3,
+    "resume_sustain_s": 5,
+    "sample_interval_s": 1.0
+  },
+  "profiles": {
+    "chill": {
+      "workers": 1,
+      "affinity_cpus": 3,
+      "burst_pages": 8,
+      "cooldown_s": 10,
+      "expect_cpu": "约 18%",
+      "use": "一边用电脑一边跑，几乎无感；风扇已经响过就用这档"
+    },
+    "background": {
+      "workers": 2,
+      "affinity_cpus": 4,
+      "burst_pages": 10,
+      "cooldown_s": 8,
+      "expect_cpu": "约 29%",
+      "use": "默认档。没设 80% 功耗上限、或温度源读不到时用这档"
+    },
+    "balanced": {
+      "workers": 3,
+      "affinity_cpus": 5,
+      "burst_pages": 12,
+      "cooldown_s": 6,
+      "expect_cpu": "约 42%",
+      "use": "已把最大处理器状态设到 80% 且温度源正常，离开电脑时跑"
+    },
+    "max": {
+      "workers": 4,
+      "affinity_cpus": 6,
+      "burst_pages": 20,
+      "cooldown_s": 4,
+      "expect_cpu": "约 57%",
+      "use": "上限档，只在已限频且愿意盯着温度时用。实测 6 并发即 82%，不得再往上调"
+    }
+  },
+  "default_profile": "background",
+  "render": {
+    "dpi": 200,
+    "min_dpi": 200,
+    "max_pixel_width": 4000,
+    "denoise": true,
+    "binarize": false,
+    "note": "本机实测：这批中文竖排扫描件在 128dpi 只出 3 行残句，200dpi 出 25 行 510 字，300dpi 无额外收益。所以默认 200、下限 200；宽页宁可超出 max_pixel_width，也不能降进崩坏区。老扫描件不要二值化。"
+  },
+  "ocr": {
+    "engine": "tesseract",
+    "lang": "chi_sim",
+    "psm": 6,
+    "page_timeout_s": 120,
+    "text_layer_min_chars": 80
+  },
+  "verify": {
+    "_说明": "识别完成后的对账。structure 是纯文本检查（书签标题/整页丢失/跨页断段/圈码残留），秒级、零 CPU，默认开。crosscheck 不在配置里常开，因为它一页要跑两个引擎——只在命令行 --crosscheck 点名时做。",
+    "structure": true
+  },
+  "library": {
+    "_说明": "资产库：跑过的书记一笔，下次第零步先查这里。库必须放 skill 外面，否则备份体积随内容膨胀。关闭后不影响 OCR。",
+    "enabled": true,
+    "dir": "D:/Wu/ocr-library"
+  },
+  "paths": {
+    "tesseract": "C:\\Program Files\\Tesseract-OCR\\tesseract.exe",
+    "tessdata": "C:\\Users\\xyh\\tessdata",
+    "rapidocr": "C:\\Users\\xyh\\Tools\\Umi-OCR\\Umi-OCR_Rapid_v2.1.5\\UmiOCR-data\\plugins\\win7_x64_RapidOCR-json\\RapidOCR-json.exe",
+    "python": "C:\\Users\\xyh\\AppData\\Local\\Programs\\Python\\Python313\\python.exe"
+  }
+}
